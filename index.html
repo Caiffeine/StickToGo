@@ -1,0 +1,2257 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Stick to Go | Premium Filipino Street Food Catering</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script crossorigin src="https://unpkg.com/react@18/umd/react.development.js"></script>
+    <script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.development.js"></script>
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+    <script src="https://unpkg.com/lucide@latest/dist/umd/lucide.min.js"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        cream: '#FDF8F3',
+                        'cream-dark': '#F5EDE4',
+                        orange: {
+                            50: '#FFF7ED',
+                            100: '#FFEDD5',
+                            200: '#FED7AA',
+                            300: '#FDBA74',
+                            400: '#FB923C',
+                            500: '#F97316',
+                            600: '#EA580C',
+                            700: '#C2410C',
+                            800: '#9A3412',
+                            900: '#7C2D12',
+                        },
+                        charcoal: {
+                            50: '#F7F7F7',
+                            100: '#E3E3E3',
+                            200: '#C8C8C8',
+                            300: '#A4A4A4',
+                            400: '#818181',
+                            500: '#666666',
+                            600: '#515151',
+                            700: '#434343',
+                            800: '#383838',
+                            900: '#1F1F1F',
+                        }
+                    },
+                    fontFamily: {
+                        sans: ['Inter', 'system-ui', 'sans-serif'],
+                    }
+                }
+            }
+        }
+    </script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap"
+        rel="stylesheet">
+    <style>
+        * {
+            font-family: 'Inter', system-ui, sans-serif;
+        }
+
+        .hide-scrollbar::-webkit-scrollbar {
+            display: none;
+        }
+
+        .hide-scrollbar {
+            -ms-overflow-style: none;
+            scrollbar-width: none;
+        }
+    </style>
+</head>
+
+<body class="bg-cream">
+    <div id="root"></div>
+
+    <script type="text/babel">
+        const { useState, useEffect, useRef } = React;
+
+        // Icon Components using Lucide vanilla
+        const Icon = ({ name, className = "w-5 h-5" }) => {
+            const iconRef = React.useRef(null);
+            React.useEffect(() => {
+                if (iconRef.current && lucide && lucide.icons[name]) {
+                    iconRef.current.innerHTML = '';
+                    const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+                    const iconData = lucide.icons[name];
+                    svg.setAttribute('xmlns', 'http://www.w3.org/2000/svg');
+                    svg.setAttribute('width', '24');
+                    svg.setAttribute('height', '24');
+                    svg.setAttribute('viewBox', '0 0 24 24');
+                    svg.setAttribute('fill', 'none');
+                    svg.setAttribute('stroke', 'currentColor');
+                    svg.setAttribute('stroke-width', '2');
+                    svg.setAttribute('stroke-linecap', 'round');
+                    svg.setAttribute('stroke-linejoin', 'round');
+                    svg.innerHTML = iconData[2].map(path => {
+                        if (typeof path === 'string') return path;
+                        const [tag, attrs] = path;
+                        let el = `<${tag}`;
+                        for (const [key, val] of Object.entries(attrs)) {
+                            el += ` ${key}="${val}"`;
+                        }
+                        el += `/>`;
+                        return el;
+                    }).join('');
+                    iconRef.current.appendChild(svg);
+                }
+            }, [name]);
+            return <span ref={iconRef} className={`inline-flex items-center justify-center ${className}`} />;
+        };
+
+        // Simple SVG Icon Components
+        const MenuIcon = ({ className }) => (
+            <svg xmlns="http://www.w3.org/2000/svg" className={className} fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
+                <path strokeLinecap="round" strokeLinejoin="round" d="M4 6h16M4 12h16M4 18h16" />
+            </svg>
+        );
+        const XIcon = ({ className }) => (
+            <svg xmlns="http://www.w3.org/2000/svg" className={className} fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
+                <path strokeLinecap="round" strokeLinejoin="round" d="M6 18L18 6M6 6l12 12" />
+            </svg>
+        );
+        const ChevronRightIcon = ({ className }) => (
+            <svg xmlns="http://www.w3.org/2000/svg" className={className} fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
+                <path strokeLinecap="round" strokeLinejoin="round" d="M9 5l7 7-7 7" />
+            </svg>
+        );
+        const ChevronLeftIcon = ({ className }) => (
+            <svg xmlns="http://www.w3.org/2000/svg" className={className} fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
+                <path strokeLinecap="round" strokeLinejoin="round" d="M15 19l-7-7 7-7" />
+            </svg>
+        );
+        const MapPinIcon = ({ className }) => (
+            <svg xmlns="http://www.w3.org/2000/svg" className={className} fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
+                <path strokeLinecap="round" strokeLinejoin="round" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z" />
+                <path strokeLinecap="round" strokeLinejoin="round" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z" />
+            </svg>
+        );
+        const CalendarIcon = ({ className }) => (
+            <svg xmlns="http://www.w3.org/2000/svg" className={className} fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
+                <rect x="3" y="4" width="18" height="18" rx="2" ry="2" />
+                <line x1="16" y1="2" x2="16" y2="6" />
+                <line x1="8" y1="2" x2="8" y2="6" />
+                <line x1="3" y1="10" x2="21" y2="10" />
+            </svg>
+        );
+        const ClockIcon = ({ className }) => (
+            <svg xmlns="http://www.w3.org/2000/svg" className={className} fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
+                <circle cx="12" cy="12" r="10" />
+                <polyline points="12 6 12 12 16 14" />
+            </svg>
+        );
+        const UsersIcon = ({ className }) => (
+            <svg xmlns="http://www.w3.org/2000/svg" className={className} fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
+                <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2" />
+                <circle cx="9" cy="7" r="4" />
+                <path d="M23 21v-2a4 4 0 0 0-3-3.87" />
+                <path d="M16 3.13a4 4 0 0 1 0 7.75" />
+            </svg>
+        );
+        const CheckIcon = ({ className }) => (
+            <svg xmlns="http://www.w3.org/2000/svg" className={className} fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
+                <polyline points="20 6 9 17 4 12" />
+            </svg>
+        );
+        const StarIcon = ({ className, filled }) => (
+            <svg xmlns="http://www.w3.org/2000/svg" className={className} fill={filled ? "currentColor" : "none"} viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
+                <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2" />
+            </svg>
+        );
+        const PhoneIcon = ({ className }) => (
+            <svg xmlns="http://www.w3.org/2000/svg" className={className} fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
+                <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z" />
+            </svg>
+        );
+        const MailIcon = ({ className }) => (
+            <svg xmlns="http://www.w3.org/2000/svg" className={className} fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
+                <path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z" />
+                <polyline points="22,6 12,13 2,6" />
+            </svg>
+        );
+        const InstagramIcon = ({ className }) => (
+            <svg xmlns="http://www.w3.org/2000/svg" className={className} fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
+                <rect x="2" y="2" width="20" height="20" rx="5" ry="5" />
+                <path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z" />
+                <line x1="17.5" y1="6.5" x2="17.51" y2="6.5" />
+            </svg>
+        );
+        const FacebookIcon = ({ className }) => (
+            <svg xmlns="http://www.w3.org/2000/svg" className={className} fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
+                <path d="M18 2h-3a5 5 0 0 0-5 5v3H7v4h3v8h4v-8h3l1-4h-4V7a1 1 0 0 1 1-1h3z" />
+            </svg>
+        );
+        const TwitterIcon = ({ className }) => (
+            <svg xmlns="http://www.w3.org/2000/svg" className={className} fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
+                <path d="M23 3a10.9 10.9 0 0 1-3.14 1.53 4.48 4.48 0 0 0-7.86 3v1A10.66 10.66 0 0 1 3 4s-4 9 5 13a11.64 11.64 0 0 1-7 2c9 5 20 0 20-11.5a4.5 4.5 0 0 0-.08-.83A7.72 7.72 0 0 0 23 3z" />
+            </svg>
+        );
+        const UtensilsIcon = ({ className }) => (
+            <svg xmlns="http://www.w3.org/2000/svg" className={className} fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
+                <path d="M3 2v7c0 1.1.9 2 2 2h4a2 2 0 0 0 2-2V2" />
+                <path d="M7 2v20" />
+                <path d="M21 15V2v0a5 5 0 0 0-5 5v6c0 1.1.9 2 2 2h3Zm0 0v7" />
+            </svg>
+        );
+        const TruckIcon = ({ className }) => (
+            <svg xmlns="http://www.w3.org/2000/svg" className={className} fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
+                <rect x="1" y="3" width="15" height="13" />
+                <polygon points="16 8 20 8 23 11 23 16 16 16 16 8" />
+                <circle cx="5.5" cy="18.5" r="2.5" />
+                <circle cx="18.5" cy="18.5" r="2.5" />
+            </svg>
+        );
+        const ChefHatIcon = ({ className }) => (
+            <svg xmlns="http://www.w3.org/2000/svg" className={className} fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
+                <path d="M6 13.87A4 4 0 0 1 7.41 6a5.11 5.11 0 0 1 1.05-1.54 5 5 0 0 1 7.08 0A5.11 5.11 0 0 1 16.59 6 4 4 0 0 1 18 13.87V21H6Z" />
+                <line x1="6" y1="17" x2="18" y2="17" />
+            </svg>
+        );
+        const CreditCardIcon = ({ className }) => (
+            <svg xmlns="http://www.w3.org/2000/svg" className={className} fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
+                <rect x="1" y="4" width="22" height="16" rx="2" ry="2" />
+                <line x1="1" y1="10" x2="23" y2="10" />
+            </svg>
+        );
+        const PartyPopperIcon = ({ className }) => (
+            <svg xmlns="http://www.w3.org/2000/svg" className={className} fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
+                <path d="M5.8 11.3 2 22l10.7-3.79" />
+                <path d="M4 3h.01" />
+                <path d="M22 8h.01" />
+                <path d="M15 2h.01" />
+                <path d="M22 20h.01" />
+                <path d="m22 2-2.24.75a2.9 2.9 0 0 0-1.96 3.12v0c.1.86-.57 1.63-1.45 1.63h-.38c-.86 0-1.6.6-1.76 1.44L14 10" />
+                <path d="m22 13-.82-.33c-.86-.34-1.82.2-1.98 1.11v0c-.11.7-.72 1.22-1.43 1.22H17" />
+                <path d="m11 2 .33.82c.34.86-.2 1.82-1.11 1.98v0C9.52 4.9 9 5.52 9 6.23V7" />
+                <path d="M11 13c1.93 1.93 2.83 4.17 2 5-.83.83-3.07-.07-5-2-1.93-1.93-2.83-4.17-2-5 .83-.83 3.07.07 5 2Z" />
+            </svg>
+        );
+        const SparklesIcon = ({ className }) => (
+            <svg xmlns="http://www.w3.org/2000/svg" className={className} fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
+                <path d="m12 3-1.912 5.813a2 2 0 0 1-1.275 1.275L3 12l5.813 1.912a2 2 0 0 1 1.275 1.275L12 21l1.912-5.813a2 2 0 0 1 1.275-1.275L21 12l-5.813-1.912a2 2 0 0 1-1.275-1.275L12 3Z" />
+                <path d="M5 3v4" />
+                <path d="M19 17v4" />
+                <path d="M3 5h4" />
+                <path d="M17 19h4" />
+            </svg>
+        );
+        const ShieldIcon = ({ className }) => (
+            <svg xmlns="http://www.w3.org/2000/svg" className={className} fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
+                <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
+            </svg>
+        );
+        const PencilIcon = ({ className }) => (
+            <svg xmlns="http://www.w3.org/2000/svg" className={className} fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
+                <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7" />
+                <path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z" />
+            </svg>
+        );
+        const PaletteIcon = ({ className }) => (
+            <svg xmlns="http://www.w3.org/2000/svg" className={className} fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
+                <circle cx="13.5" cy="6.5" r=".5" fill="currentColor" />
+                <circle cx="17.5" cy="10.5" r=".5" fill="currentColor" />
+                <circle cx="8.5" cy="7.5" r=".5" fill="currentColor" />
+                <circle cx="6.5" cy="12.5" r=".5" fill="currentColor" />
+                <path d="M12 2C6.5 2 2 6.5 2 12s4.5 10 10 10c.926 0 1.648-.746 1.648-1.688 0-.437-.18-.835-.437-1.125-.29-.289-.438-.652-.438-1.125a1.64 1.64 0 0 1 1.668-1.668h1.996c3.051 0 5.555-2.503 5.555-5.555C21.965 6.012 17.461 2 12 2z" />
+            </svg>
+        );
+        const MinusIcon = ({ className }) => (
+            <svg xmlns="http://www.w3.org/2000/svg" className={className} fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
+                <line x1="5" y1="12" x2="19" y2="12" />
+            </svg>
+        );
+        const PlusIcon = ({ className }) => (
+            <svg xmlns="http://www.w3.org/2000/svg" className={className} fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
+                <line x1="12" y1="5" x2="12" y2="19" />
+                <line x1="5" y1="12" x2="19" y2="12" />
+            </svg>
+        );
+
+        // Package Data
+        // Platform Take Rate: 20%, Service & Logistics Fee: ₱1,500/event
+        const packages = [
+            {
+                id: 'basic',
+                name: 'Tusok-Tusok Basic',
+                price: 4500,
+                priceType: 'per cart',
+                description: 'Perfect starter pack with classic street food favorites',
+                items: ['Fishball Cart', 'Kwek-Kwek Cart', 'Kikiam Cart', 'Assorted Sauces'],
+                capacity: 100,
+                carts: 1,
+                idealFor: 'Birthdays, Reunions'
+            },
+            {
+                id: 'grill',
+                name: 'Ihaw-Grill Party',
+                price: 7000,
+                priceType: 'per cart',
+                description: 'Smoky grilled goodness for meat lovers',
+                items: ['BBQ Sticks', 'Betamax', 'Hotdog', 'Adidas (Chicken Feet)'],
+                capacity: 80,
+                carts: 1,
+                idealFor: 'Barkada Nights, Corporate Huddles'
+            },
+            {
+                id: 'trio',
+                name: 'Premium Trio',
+                price: 12500,
+                priceType: 'per event',
+                description: 'Elevated experience with Tusok-Tusok + Ihaw combo',
+                items: ['2 Food Carts (Tusok + Ihaw)', 'Premium Décor', 'Mixed Menu', 'Dedicated Staff'],
+                capacity: 150,
+                carts: 2,
+                idealFor: 'Medium Events, Celebrations'
+            },
+            {
+                id: 'corporate',
+                name: 'Corporate Experience',
+                price: 18000,
+                priceType: 'per event',
+                description: 'Professional catering for business events',
+                items: ['3 Food Carts', 'Uniformed Staff', 'AVP Display Screen', 'Premium Setup'],
+                capacity: 200,
+                carts: 3,
+                idealFor: 'HR Events, Product Launches'
+            },
+            {
+                id: 'fiesta',
+                name: 'Fiesta All-In',
+                price: 25000,
+                priceType: 'per event',
+                description: 'The ultimate buffet-style celebration package',
+                items: ['4 Food Carts', 'Decorative Backdrop', 'Premium Staff', 'Full Buffet Setup'],
+                capacity: 250,
+                carts: 4,
+                idealFor: 'Large Fiestas, Grand Celebrations'
+            }
+        ];
+
+        // Pricing Constants
+        const PLATFORM_TAKE_RATE = 0.20; // 20%
+        const SERVICE_LOGISTICS_FEE = 1500; // ₱1,500/event
+
+        // Cart Design Pricing (from financial plan)
+        const CART_DESIGN_PRICES = {
+            normal: 500,       // Normal Cart
+            street: 1200,      // Street / Fiesta
+            cultural: 1800,    // Cultural / Filipino
+            birthday: 2500,    // Birthdays
+            wedding: 3500,     // Weddings
+            custom: 5000       // Custom Cart (starting price)
+        };
+
+        // Cart Aesthetics Data with pricing
+        const cartStyles = [
+            {
+                id: 'classic',
+                name: 'The Classic Kanto',
+                description: 'Traditional bamboo and nipa design. Authentic Filipino street vibes with rustic charm.',
+                image: './classic.jpg',
+                priceKey: 'cultural',
+                price: 1800
+            },
+            {
+                id: 'modern',
+                name: 'Modern Minimalist',
+                description: 'Clean white aesthetic with sleek lines. Perfect for corporate events and modern venues.',
+                image: './minimalist.jpg',
+                priceKey: 'normal',
+                price: 500
+            },
+            {
+                id: 'fiesta',
+                name: 'Fiesta Feast',
+                description: 'Vibrant colors with Philippine flag banners and Jeepney art. Ultimate party vibes!',
+                image: './fiesta.jpg',
+                priceKey: 'street',
+                price: 1200
+            },
+            {
+                id: 'wedding',
+                name: 'Wedding Elegance',
+                description: 'Elegant white cart with floral decorations. Perfect for your special day celebration.',
+                image: './wedding.jpg',
+                priceKey: 'wedding',
+                price: 3500
+            },
+            {
+                id: 'birthday',
+                name: 'Birthday Bash',
+                description: 'Colorful striped awning with balloons and festive decor. Make birthdays extra special!',
+                image: './birthday.jpg',
+                priceKey: 'birthday',
+                price: 2500
+            },
+            {
+                id: 'custom',
+                name: 'Design Your Own',
+                description: 'Create a unique cart design tailored to your vision. Tell us your dream setup!',
+                image: null,
+                isCustom: true,
+                priceKey: 'custom',
+                price: 5000
+            }
+        ];
+
+        // Time Slots
+        const timeSlots = [
+            { id: 'morning', label: 'Morning', time: '9:00 AM - 12:00 PM', value: '09:00', icon: '🌅' },
+            { id: 'lunch', label: 'Lunch', time: '11:00 AM - 2:00 PM', value: '11:00', icon: '☀️' },
+            { id: 'afternoon', label: 'Afternoon', time: '2:00 PM - 5:00 PM', value: '14:00', icon: '🌤️' },
+            { id: 'dinner', label: 'Dinner', time: '5:00 PM - 8:00 PM', value: '17:00', icon: '🌆' },
+            { id: 'evening', label: 'Evening', time: '7:00 PM - 10:00 PM', value: '19:00', icon: '🌙' }
+        ];
+
+        // Workflow Steps
+        const workflowSteps = [
+            { icon: CalendarIcon, title: 'Book', description: 'Choose your package & date' },
+            { icon: UsersIcon, title: 'Vendor Match', description: 'We assign the perfect team' },
+            { icon: UtensilsIcon, title: 'Prep Generated', description: 'Fresh ingredients prepared' },
+            { icon: ChefHatIcon, title: 'Cook Fresh', description: 'Cooked on-site for you' },
+            { icon: TruckIcon, title: 'Dispatch', description: 'Team arrives at venue' },
+            { icon: PartyPopperIcon, title: 'Live Service', description: 'Guests enjoy the feast' },
+            { icon: CreditCardIcon, title: 'Auto-Payout', description: 'Seamless payment processing' }
+        ];
+
+        // Navigation Component
+        const Navigation = ({ onBookNow, isWizardOpen }) => {
+            const [isMenuOpen, setIsMenuOpen] = useState(false);
+            const [isScrolled, setIsScrolled] = useState(false);
+
+            useEffect(() => {
+                const handleScroll = () => setIsScrolled(window.scrollY > 20);
+                window.addEventListener('scroll', handleScroll);
+                return () => window.removeEventListener('scroll', handleScroll);
+            }, []);
+
+            return (
+                <nav className={`fixed top-0 left-0 right-0 z-50 transition-all duration-300 ${isScrolled || isWizardOpen ? 'bg-white/95 backdrop-blur-md shadow-lg' : 'bg-transparent'
+                    }`}>
+                    <div className="max-w-7xl mx-auto px-4 md:px-6 lg:px-8">
+                        <div className="flex items-center justify-between h-16 md:h-20">
+                            {/* Logo */}
+                            <div className="flex items-center gap-2">
+                                <div className="w-10 h-10 bg-orange-600 rounded-full flex items-center justify-center">
+                                    <UtensilsIcon className="w-5 h-5 text-white" />
+                                </div>
+                                <span className={`font-bold text-lg md:text-xl ${isScrolled || isWizardOpen ? 'text-charcoal-900' : 'text-white'
+                                    }`}>
+                                    Stick to Go
+                                </span>
+                            </div>
+
+                            {/* Desktop Navigation */}
+                            <div className="hidden md:flex items-center gap-8">
+                                <a href="#workflow" className={`font-medium hover:text-orange-600 transition-colors ${isScrolled || isWizardOpen ? 'text-charcoal-700' : 'text-white/90'
+                                    }`}>How It Works</a>
+                                <a href="#packages" className={`font-medium hover:text-orange-600 transition-colors ${isScrolled || isWizardOpen ? 'text-charcoal-700' : 'text-white/90'
+                                    }`}>Packages</a>
+                                <a href="#contact" className={`font-medium hover:text-orange-600 transition-colors ${isScrolled || isWizardOpen ? 'text-charcoal-700' : 'text-white/90'
+                                    }`}>Contact</a>
+                                <button
+                                    onClick={onBookNow}
+                                    className="bg-orange-600 hover:bg-orange-700 text-white px-6 py-2.5 rounded-full font-semibold transition-all hover:shadow-lg hover:scale-105"
+                                >
+                                    Book Now
+                                </button>
+                            </div>
+
+                            {/* Mobile Menu Button */}
+                            <button
+                                onClick={() => setIsMenuOpen(!isMenuOpen)}
+                                className="md:hidden p-2"
+                            >
+                                {isMenuOpen ? (
+                                    <XIcon className={`w-6 h-6 ${isScrolled || isWizardOpen ? 'text-charcoal-900' : 'text-white'}`} />
+                                ) : (
+                                    <MenuIcon className={`w-6 h-6 ${isScrolled || isWizardOpen ? 'text-charcoal-900' : 'text-white'}`} />
+                                )}
+                            </button>
+                        </div>
+
+                        {/* Mobile Menu */}
+                        {isMenuOpen && (
+                            <div className="md:hidden bg-white rounded-2xl shadow-xl mt-2 p-4 absolute left-4 right-4">
+                                <div className="flex flex-col gap-4">
+                                    <a
+                                        href="#workflow"
+                                        onClick={() => setIsMenuOpen(false)}
+                                        className="text-charcoal-700 font-medium py-2 px-4 rounded-lg hover:bg-cream"
+                                    >
+                                        How It Works
+                                    </a>
+                                    <a
+                                        href="#packages"
+                                        onClick={() => setIsMenuOpen(false)}
+                                        className="text-charcoal-700 font-medium py-2 px-4 rounded-lg hover:bg-cream"
+                                    >
+                                        Packages
+                                    </a>
+                                    <a
+                                        href="#contact"
+                                        onClick={() => setIsMenuOpen(false)}
+                                        className="text-charcoal-700 font-medium py-2 px-4 rounded-lg hover:bg-cream"
+                                    >
+                                        Contact
+                                    </a>
+                                    <button
+                                        onClick={() => {
+                                            setIsMenuOpen(false);
+                                            onBookNow();
+                                        }}
+                                        className="bg-orange-600 hover:bg-orange-700 text-white py-3 rounded-full font-semibold transition-all"
+                                    >
+                                        Book Now
+                                    </button>
+                                </div>
+                            </div>
+                        )}
+                    </div>
+                </nav>
+            );
+        };
+
+        // Hero Section
+        const Hero = ({ onBookNow }) => (
+            <section className="relative min-h-screen flex items-center justify-center overflow-hidden">
+                {/* Background Image */}
+                <div
+                    className="absolute inset-0 bg-cover bg-center"
+                    style={{
+                        backgroundImage: 'url(https://images.unsplash.com/photo-1555939594-58d7cb561ad1?auto=format&fit=crop&q=80)'
+                    }}
+                />
+                {/* Dark Overlay */}
+                <div className="absolute inset-0 bg-gradient-to-b from-charcoal-900/70 via-charcoal-900/60 to-charcoal-900/80" />
+
+                {/* Content */}
+                <div className="relative z-10 text-center px-4 md:px-6 max-w-4xl mx-auto">
+                    <div className="inline-flex items-center gap-2 bg-white/10 backdrop-blur-sm px-4 py-2 rounded-full mb-6">
+                        <SparklesIcon className="w-4 h-4 text-orange-400" />
+                        <span className="text-white/90 text-sm font-medium">Premium Filipino Street Food Catering</span>
+                    </div>
+
+                    <h1 className="text-4xl md:text-5xl lg:text-7xl font-bold text-white mb-6 leading-tight">
+                        Bringing Kanto Classics<br />
+                        <span className="text-orange-400">to Your Celebrations</span>
+                    </h1>
+
+                    <p className="text-lg md:text-xl text-white/80 mb-8 max-w-2xl mx-auto">
+                        Transform your events with authentic street food carts, professional service,
+                        and unforgettable flavors that bring the vibrant spirit of Filipino fiestas.
+                    </p>
+
+                    <div className="flex flex-col sm:flex-row gap-4 justify-center">
+                        <button
+                            onClick={onBookNow}
+                            className="bg-orange-600 hover:bg-orange-700 text-white px-8 py-4 rounded-full font-bold text-lg transition-all hover:shadow-2xl hover:scale-105 flex items-center justify-center gap-2"
+                        >
+                            Book Now
+                            <ChevronRightIcon className="w-5 h-5" />
+                        </button>
+                        <a
+                            href="#workflow"
+                            className="bg-white/10 hover:bg-white/20 backdrop-blur-sm text-white px-8 py-4 rounded-full font-semibold text-lg transition-all border border-white/20"
+                        >
+                            See How It Works
+                        </a>
+                    </div>
+
+                    {/* Trust Indicators */}
+                    <div className="mt-12 flex flex-wrap justify-center gap-6 md:gap-12">
+                        <div className="flex items-center gap-2 text-white/70">
+                            <StarIcon className="w-5 h-5 text-orange-400" filled={true} />
+                            <span className="text-sm">500+ Events Served</span>
+                        </div>
+                        <div className="flex items-center gap-2 text-white/70">
+                            <ShieldIcon className="w-5 h-5 text-orange-400" />
+                            <span className="text-sm">DOH Certified</span>
+                        </div>
+                        <div className="flex items-center gap-2 text-white/70">
+                            <UsersIcon className="w-5 h-5 text-orange-400" />
+                            <span className="text-sm">Professional Staff</span>
+                        </div>
+                    </div>
+                </div>
+
+                {/* Scroll Indicator */}
+                <div className="absolute bottom-8 left-1/2 -translate-x-1/2 animate-bounce">
+                    <div className="w-8 h-12 border-2 border-white/30 rounded-full flex items-start justify-center pt-2">
+                        <div className="w-1.5 h-3 bg-white/50 rounded-full" />
+                    </div>
+                </div>
+            </section>
+        );
+
+        // Value Props Section
+        const ValueProps = () => (
+            <section className="py-12 md:py-20 lg:py-24 px-4 md:px-6 lg:px-8 bg-white">
+                <div className="max-w-7xl mx-auto">
+                    <div className="text-center mb-12 md:mb-16">
+                        <h2 className="text-3xl md:text-4xl lg:text-5xl font-bold text-charcoal-900 mb-4">
+                            Why Choose Stick to Go?
+                        </h2>
+                        <p className="text-charcoal-600 text-lg max-w-2xl mx-auto">
+                            We bring the authentic taste of Filipino street food to your doorstep with premium service.
+                        </p>
+                    </div>
+
+                    <div className="grid grid-cols-1 md:grid-cols-3 gap-6 md:gap-8">
+                        <div className="bg-cream rounded-2xl p-6 md:p-8 text-center">
+                            <div className="w-16 h-16 bg-orange-100 rounded-2xl flex items-center justify-center mx-auto mb-4">
+                                <ChefHatIcon className="w-8 h-8 text-orange-600" />
+                            </div>
+                            <h3 className="text-xl font-bold text-charcoal-900 mb-2">Cooked Fresh On-Site</h3>
+                            <p className="text-charcoal-600">
+                                No reheated food here. Everything is prepared and cooked right at your venue for maximum freshness.
+                            </p>
+                        </div>
+
+                        <div className="bg-cream rounded-2xl p-6 md:p-8 text-center">
+                            <div className="w-16 h-16 bg-orange-100 rounded-2xl flex items-center justify-center mx-auto mb-4">
+                                <SparklesIcon className="w-8 h-8 text-orange-600" />
+                            </div>
+                            <h3 className="text-xl font-bold text-charcoal-900 mb-2">Instagrammable Setup</h3>
+                            <p className="text-charcoal-600">
+                                Our beautifully designed carts become the centerpiece of your event, perfect for photos.
+                            </p>
+                        </div>
+
+                        <div className="bg-cream rounded-2xl p-6 md:p-8 text-center">
+                            <div className="w-16 h-16 bg-orange-100 rounded-2xl flex items-center justify-center mx-auto mb-4">
+                                <ShieldIcon className="w-8 h-8 text-orange-600" />
+                            </div>
+                            <h3 className="text-xl font-bold text-charcoal-900 mb-2">Fully Licensed & Insured</h3>
+                            <p className="text-charcoal-600">
+                                DOH certified with proper food handling training. Your safety is our top priority.
+                            </p>
+                        </div>
+                    </div>
+                </div>
+            </section>
+        );
+
+        // Workflow Section
+        const Workflow = () => (
+            <section id="workflow" className="py-12 md:py-20 lg:py-24 px-4 md:px-6 lg:px-8 bg-cream">
+                <div className="max-w-7xl mx-auto">
+                    <div className="text-center mb-12 md:mb-16">
+                        <h2 className="text-3xl md:text-4xl lg:text-5xl font-bold text-charcoal-900 mb-4">
+                            How It Works
+                        </h2>
+                        <p className="text-charcoal-600 text-lg max-w-2xl mx-auto">
+                            From booking to celebration, we handle everything seamlessly.
+                        </p>
+                    </div>
+
+                    {/* Mobile: Vertical Stack */}
+                    <div className="md:hidden space-y-4">
+                        {workflowSteps.map((step, index) => (
+                            <div key={index} className="relative">
+                                <div className="flex items-start gap-4">
+                                    <div className="relative">
+                                        <div className="w-12 h-12 bg-orange-600 rounded-full flex items-center justify-center shrink-0">
+                                            <step.icon className="w-6 h-6 text-white" />
+                                        </div>
+                                        {index < workflowSteps.length - 1 && (
+                                            <div className="absolute top-12 left-1/2 -translate-x-1/2 w-0.5 h-8 bg-orange-200" />
+                                        )}
+                                    </div>
+                                    <div className="pb-8">
+                                        <span className="text-orange-600 text-sm font-semibold">Step {index + 1}</span>
+                                        <h3 className="text-lg font-bold text-charcoal-900">{step.title}</h3>
+                                        <p className="text-charcoal-600 text-sm">{step.description}</p>
+                                    </div>
+                                </div>
+                            </div>
+                        ))}
+                    </div>
+
+                    {/* Desktop: Horizontal Flow */}
+                    <div className="hidden md:flex items-start justify-between relative">
+                        {/* Connecting Line */}
+                        <div className="absolute top-6 left-12 right-12 h-0.5 bg-orange-200" />
+
+                        {workflowSteps.map((step, index) => (
+                            <div key={index} className="flex flex-col items-center text-center relative z-10 flex-1">
+                                <div className="w-12 h-12 bg-orange-600 rounded-full flex items-center justify-center mb-4">
+                                    <step.icon className="w-6 h-6 text-white" />
+                                </div>
+                                <span className="text-orange-600 text-sm font-semibold mb-1">Step {index + 1}</span>
+                                <h3 className="text-base lg:text-lg font-bold text-charcoal-900 mb-1">{step.title}</h3>
+                                <p className="text-charcoal-600 text-xs lg:text-sm max-w-[120px]">{step.description}</p>
+                            </div>
+                        ))}
+                    </div>
+                </div>
+            </section>
+        );
+
+        // Booking Wizard Component
+        const BookingWizard = ({ isOpen, onClose }) => {
+            const [currentStep, setCurrentStep] = useState(1);
+            const [selectedPackage, setSelectedPackage] = useState(null);
+            // Cart selections: { cartId: quantity } - for multi-cart packages
+            const [cartSelections, setCartSelections] = useState({});
+            const [eventDetails, setEventDetails] = useState({
+                date: '',
+                time: '',
+                venue: '',
+                guests: '',
+                email: '',
+                phone: ''
+            });
+            // Track which fields have been touched for validation
+            const [touchedFields, setTouchedFields] = useState({});
+            const [showSuccess, setShowSuccess] = useState(false);
+            const [showCustomModal, setShowCustomModal] = useState(false);
+            const [customDesign, setCustomDesign] = useState({
+                theme: '',
+                colors: '',
+                decorations: '',
+                specialRequests: ''
+            });
+            // Custom time picker state
+            const [showCustomTimePicker, setShowCustomTimePicker] = useState(false);
+            const [customTimeHour, setCustomTimeHour] = useState(12);
+            const [customTimePeriod, setCustomTimePeriod] = useState('PM');
+            // Custom date picker state
+            const [showDatePicker, setShowDatePicker] = useState(false);
+            const [datePickerMonth, setDatePickerMonth] = useState(new Date().getMonth());
+            const [datePickerYear, setDatePickerYear] = useState(new Date().getFullYear());
+
+            // Get total carts selected
+            const getTotalCartsSelected = () => {
+                return Object.values(cartSelections).reduce((sum, qty) => sum + qty, 0);
+            };
+
+            // Get required carts for selected package
+            const getRequiredCarts = () => {
+                return getPackageById(selectedPackage)?.carts || 1;
+            };
+
+            // Validation helpers
+            const validateEmail = (email) => {
+                const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+                return emailRegex.test(email);
+            };
+
+            const validatePhone = (phone) => {
+                // Philippine phone formats: 09XX, +639XX, or landline
+                const phoneRegex = /^(\+63|0)?[0-9]{10,11}$/;
+                return phoneRegex.test(phone.replace(/[\s-]/g, ''));
+            };
+
+            const validateDate = (date) => {
+                if (!date) return false;
+                const selectedDate = new Date(date);
+                const today = new Date();
+                today.setHours(0, 0, 0, 0);
+                // Must be at least 3 days in advance
+                const minDate = new Date(today);
+                minDate.setDate(minDate.getDate() + 3);
+                return selectedDate >= minDate;
+            };
+
+            const getFieldError = (field) => {
+                if (!touchedFields[field]) return null;
+
+                switch (field) {
+                    case 'date':
+                        if (!eventDetails.date) return 'Event date is required';
+                        if (!validateDate(eventDetails.date)) return 'Please select a date at least 3 days from now';
+                        return null;
+                    case 'time':
+                        if (!eventDetails.time) return 'Start time is required';
+                        return null;
+                    case 'venue':
+                        if (!eventDetails.venue) return 'Venue address is required';
+                        if (eventDetails.venue.length < 10) return 'Please enter a complete address';
+                        return null;
+                    case 'guests':
+                        if (!eventDetails.guests) return 'Guest count is required';
+                        if (parseInt(eventDetails.guests) < 1) return 'Please enter a valid guest count';
+                        return null;
+                    case 'email':
+                        if (!eventDetails.email) return 'Email address is required';
+                        if (!validateEmail(eventDetails.email)) return 'Please enter a valid email address';
+                        return null;
+                    case 'phone':
+                        if (!eventDetails.phone) return 'Contact number is required';
+                        if (!validatePhone(eventDetails.phone)) return 'Please enter a valid Philippine phone number';
+                        return null;
+                    default:
+                        return null;
+                }
+            };
+
+            const handleFieldBlur = (field) => {
+                setTouchedFields(prev => ({ ...prev, [field]: true }));
+            };
+
+            // Get time slot display info
+            const getTimeSlotInfo = (timeValue) => {
+                const slot = timeSlots.find(s => s.value === timeValue);
+                if (slot) return `${slot.label} (${slot.time})`;
+                // Format custom time
+                if (timeValue) {
+                    const [hours] = timeValue.split(':');
+                    const h = parseInt(hours);
+                    const period = h >= 12 ? 'PM' : 'AM';
+                    const displayHour = h === 0 ? 12 : h > 12 ? h - 12 : h;
+                    return `Custom (${displayHour}:00 ${period})`;
+                }
+                return timeValue;
+            };
+
+            // Format time for display
+            const formatTimeDisplay = (timeValue) => {
+                if (!timeValue) return '';
+                const [hours] = timeValue.split(':');
+                const h = parseInt(hours);
+                const period = h >= 12 ? 'PM' : 'AM';
+                const displayHour = h === 0 ? 12 : h > 12 ? h - 12 : h;
+                return `${displayHour}:00 ${period}`;
+            };
+
+            // Check if time is a preset slot
+            const isPresetTime = (timeValue) => {
+                return timeSlots.some(s => s.value === timeValue);
+            };
+
+            // Date picker helpers
+            const getMinDate = () => {
+                return new Date(Date.now() + 3 * 24 * 60 * 60 * 1000);
+            };
+
+            const getDaysInMonth = (month, year) => {
+                return new Date(year, month + 1, 0).getDate();
+            };
+
+            const getFirstDayOfMonth = (month, year) => {
+                return new Date(year, month, 1).getDay();
+            };
+
+            const formatDateDisplay = (dateStr) => {
+                if (!dateStr) return '';
+                const date = new Date(dateStr);
+                const options = { weekday: 'short', month: 'short', day: 'numeric', year: 'numeric' };
+                return date.toLocaleDateString('en-US', options);
+            };
+
+            const handleDateSelect = (day) => {
+                const dateStr = `${datePickerYear}-${String(datePickerMonth + 1).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
+                setEventDetails({ ...eventDetails, date: dateStr });
+                handleFieldBlur('date');
+                setShowDatePicker(false);
+            };
+
+            const handleCustomTimeConfirm = () => {
+                const hour24 = customTimePeriod === 'AM'
+                    ? (customTimeHour === 12 ? 0 : customTimeHour)
+                    : (customTimeHour === 12 ? 12 : customTimeHour + 12);
+                const timeStr = `${String(hour24).padStart(2, '0')}:00`;
+                setEventDetails({ ...eventDetails, time: timeStr });
+                handleFieldBlur('time');
+                setShowCustomTimePicker(false);
+            };
+
+            const isFormValid = () => {
+                return eventDetails.date && validateDate(eventDetails.date) &&
+                    eventDetails.time &&
+                    eventDetails.venue && eventDetails.venue.length >= 10 &&
+                    eventDetails.guests && parseInt(eventDetails.guests) >= 1 &&
+                    eventDetails.email && validateEmail(eventDetails.email) &&
+                    eventDetails.phone && validatePhone(eventDetails.phone);
+            };
+
+            // Calculate total cart design cost
+            const getCartDesignCost = () => {
+                return Object.entries(cartSelections).reduce((total, [cartId, qty]) => {
+                    const cart = getCartById(cartId);
+                    return total + (cart?.price || 0) * qty;
+                }, 0);
+            };
+
+            // Handle cart quantity change
+            const handleCartQuantityChange = (cartId, delta) => {
+                const requiredCarts = getRequiredCarts();
+                const currentTotal = getTotalCartsSelected();
+                const currentQty = cartSelections[cartId] || 0;
+                const newQty = currentQty + delta;
+
+                // Don't allow negative quantities
+                if (newQty < 0) return;
+
+                // Don't allow more carts than required
+                if (delta > 0 && currentTotal >= requiredCarts) return;
+
+                setCartSelections(prev => {
+                    const updated = { ...prev };
+                    if (newQty === 0) {
+                        delete updated[cartId];
+                    } else {
+                        updated[cartId] = newQty;
+                    }
+                    return updated;
+                });
+            };
+
+            // Reset cart selections when package changes
+            useEffect(() => {
+                setCartSelections({});
+            }, [selectedPackage]);
+
+            const totalSteps = 4;
+
+            const handleNext = () => {
+                if (currentStep < totalSteps) setCurrentStep(currentStep + 1);
+            };
+
+            const handleBack = () => {
+                if (currentStep > 1) setCurrentStep(currentStep - 1);
+            };
+
+            const handleConfirm = () => {
+                setShowSuccess(true);
+            };
+
+            const resetWizard = () => {
+                setCurrentStep(1);
+                setSelectedPackage(null);
+                setCartSelections({});
+                setEventDetails({ date: '', time: '', venue: '', guests: '', email: '', phone: '' });
+                setTouchedFields({});
+                setShowSuccess(false);
+                setShowCustomModal(false);
+                setCustomDesign({ theme: '', colors: '', decorations: '', specialRequests: '' });
+                onClose();
+            };
+
+            const handleCustomCartClick = () => {
+                setShowCustomModal(true);
+            };
+
+            const handleCustomDesignSubmit = () => {
+                if (customDesign.theme && customDesign.colors) {
+                    // Add custom cart to selections
+                    handleCartQuantityChange('custom', 1);
+                    setShowCustomModal(false);
+                }
+            };
+
+            const canProceed = () => {
+                switch (currentStep) {
+                    case 1: return selectedPackage !== null;
+                    case 2: {
+                        const requiredCarts = getRequiredCarts();
+                        const totalSelected = getTotalCartsSelected();
+                        const hasCustomWithoutDesign = cartSelections['custom'] > 0 && (!customDesign.theme || !customDesign.colors);
+                        return totalSelected === requiredCarts && !hasCustomWithoutDesign;
+                    }
+                    case 3: return isFormValid();
+                    case 4: return true;
+                    default: return false;
+                }
+            };
+
+            const getCartDisplayName = (id) => {
+                if (id === 'custom' && customDesign.theme) {
+                    return `Custom: ${customDesign.theme}`;
+                }
+                return getCartById(id)?.name;
+            };
+
+            // Get formatted cart selections for display
+            const getCartSelectionsDisplay = () => {
+                return Object.entries(cartSelections)
+                    .filter(([_, qty]) => qty > 0)
+                    .map(([cartId, qty]) => {
+                        const cart = getCartById(cartId);
+                        const name = cartId === 'custom' && customDesign.theme
+                            ? `Custom: ${customDesign.theme}`
+                            : cart?.name;
+                        return { name, qty, price: cart?.price || 0, cartId };
+                    });
+            };
+
+            const getPackageById = (id) => packages.find(p => p.id === id);
+            const getCartById = (id) => cartStyles.find(c => c.id === id);
+
+            const guestCount = parseInt(eventDetails.guests) || 0;
+            const selectedPackageData = getPackageById(selectedPackage);
+            const showCapacityWarning = selectedPackageData && guestCount > selectedPackageData.capacity;
+
+            if (!isOpen) return null;
+
+            return (
+                <div className="fixed inset-0 z-50 bg-cream overflow-y-auto">
+                    {/* Header */}
+                    <div className="sticky top-0 bg-white shadow-md z-10">
+                        <div className="max-w-4xl mx-auto px-4 py-4">
+                            <div className="flex items-center justify-between mb-4">
+                                <button
+                                    onClick={resetWizard}
+                                    className="flex items-center gap-2 text-charcoal-600 hover:text-charcoal-900"
+                                >
+                                    <XIcon className="w-5 h-5" />
+                                    <span className="hidden sm:inline">Close</span>
+                                </button>
+                                <h2 className="text-lg md:text-xl font-bold text-charcoal-900">Book Your Feast</h2>
+                                <div className="text-sm text-charcoal-500">Step {currentStep}/{totalSteps}</div>
+                            </div>
+
+                            {/* Progress Bar */}
+                            <div className="h-2 bg-charcoal-100 rounded-full overflow-hidden">
+                                <div
+                                    className="h-full bg-orange-600 transition-all duration-500"
+                                    style={{ width: `${(currentStep / totalSteps) * 100}%` }}
+                                />
+                            </div>
+                        </div>
+                    </div>
+
+                    {/* Content */}
+                    <div className="max-w-4xl mx-auto px-4 py-6 md:py-8 pb-28 md:pb-36">
+                        {/* Step 1: Package Selection */}
+                        {currentStep === 1 && (
+                            <div>
+                                <div className="text-center mb-6 md:mb-8">
+                                    <h3 className="text-2xl md:text-3xl font-bold text-charcoal-900 mb-2">Choose Your Feast</h3>
+                                    <p className="text-charcoal-600">Select the perfect package for your celebration</p>
+                                </div>
+
+                                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 md:gap-6">
+                                    {packages.map((pkg) => (
+                                        <div
+                                            key={pkg.id}
+                                            onClick={() => setSelectedPackage(pkg.id)}
+                                            className={`bg-white rounded-2xl p-5 md:p-6 cursor-pointer transition-all border-2 ${selectedPackage === pkg.id
+                                                ? 'border-orange-600 ring-2 ring-orange-200 shadow-lg'
+                                                : 'border-transparent hover:border-orange-200 shadow-md hover:shadow-lg'
+                                                }`}
+                                        >
+                                            <div className="flex items-start justify-between mb-3">
+                                                <div>
+                                                    <h4 className="font-bold text-charcoal-900 text-lg">{pkg.name}</h4>
+                                                    <p className="text-2xl font-bold text-orange-600">
+                                                        ₱{pkg.price.toLocaleString()}
+                                                        <span className="text-sm font-normal text-charcoal-500 ml-1">/{pkg.priceType}</span>
+                                                    </p>
+                                                </div>
+                                                {selectedPackage === pkg.id && (
+                                                    <div className="w-6 h-6 bg-orange-600 rounded-full flex items-center justify-center">
+                                                        <CheckIcon className="w-4 h-4 text-white" />
+                                                    </div>
+                                                )}
+                                            </div>
+                                            <p className="text-charcoal-600 text-sm mb-3">{pkg.description}</p>
+                                            <ul className="space-y-1">
+                                                {pkg.items.map((item, i) => (
+                                                    <li key={i} className="text-charcoal-500 text-sm flex items-center gap-2">
+                                                        <div className="w-1.5 h-1.5 bg-orange-400 rounded-full" />
+                                                        {item}
+                                                    </li>
+                                                ))}
+                                            </ul>
+                                            <div className="mt-4 pt-3 border-t border-charcoal-100 space-y-1">
+                                                <p className="text-xs text-charcoal-500">
+                                                    Up to {pkg.capacity} guests • {pkg.carts} cart{pkg.carts > 1 ? 's' : ''}
+                                                </p>
+                                                <p className="text-xs text-orange-600 font-medium">
+                                                    Ideal for: {pkg.idealFor}
+                                                </p>
+                                            </div>
+                                        </div>
+                                    ))}
+                                </div>
+                            </div>
+                        )}
+
+                        {/* Step 2: Cart Aesthetic */}
+                        {currentStep === 2 && (
+                            <div>
+                                <div className="text-center mb-6 md:mb-8">
+                                    <h3 className="text-2xl md:text-3xl font-bold text-charcoal-900 mb-2">Select Cart Design{getRequiredCarts() > 1 ? 's' : ''}</h3>
+                                    <p className="text-charcoal-600">Choose the style that matches your event vibe</p>
+
+                                    {/* Cart Selection Progress */}
+                                    <div className="mt-4 inline-flex items-center gap-3 bg-white rounded-full px-5 py-2.5 shadow-md">
+                                        <span className="text-charcoal-700 font-medium">Carts Selected:</span>
+                                        <span className={`text-lg font-bold ${getTotalCartsSelected() === getRequiredCarts() ? 'text-green-600' : 'text-orange-600'}`}>
+                                            {getTotalCartsSelected()} / {getRequiredCarts()}
+                                        </span>
+                                        {getTotalCartsSelected() === getRequiredCarts() && (
+                                            <CheckIcon className="w-5 h-5 text-green-600" />
+                                        )}
+                                    </div>
+                                    {getRequiredCarts() > 1 && (
+                                        <p className="text-charcoal-500 text-sm mt-2">
+                                            Your package includes {getRequiredCarts()} carts. Select the same design multiple times or mix different styles!
+                                        </p>
+                                    )}
+                                </div>
+
+                                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 md:gap-6">
+                                    {cartStyles.map((cart) => {
+                                        const quantity = cartSelections[cart.id] || 0;
+                                        const isSelected = quantity > 0;
+                                        const canAdd = getTotalCartsSelected() < getRequiredCarts();
+
+                                        return cart.isCustom ? (
+                                            <div
+                                                key={cart.id}
+                                                className={`bg-white rounded-2xl overflow-hidden transition-all border-2 ${isSelected
+                                                    ? 'border-orange-600 ring-2 ring-orange-200 shadow-lg'
+                                                    : 'border-dashed border-charcoal-300 hover:border-orange-200 shadow-md hover:shadow-lg'
+                                                    }`}
+                                            >
+                                                {/* Quantity Counter */}
+                                                <div className="absolute top-3 right-3 z-10 flex items-center gap-1 bg-white rounded-full shadow-lg border border-charcoal-200">
+                                                    <button
+                                                        onClick={(e) => { e.stopPropagation(); handleCartQuantityChange(cart.id, -1); }}
+                                                        disabled={quantity === 0}
+                                                        className={`w-8 h-8 flex items-center justify-center rounded-l-full transition-colors ${quantity === 0 ? 'text-charcoal-300 cursor-not-allowed' : 'text-charcoal-600 hover:bg-charcoal-100'}`}
+                                                    >
+                                                        <MinusIcon className="w-4 h-4" />
+                                                    </button>
+                                                    <span className={`w-8 text-center font-bold ${quantity > 0 ? 'text-orange-600' : 'text-charcoal-400'}`}>{quantity}</span>
+                                                    <button
+                                                        onClick={(e) => {
+                                                            e.stopPropagation();
+                                                            if (quantity === 0 && (!customDesign.theme || !customDesign.colors)) {
+                                                                handleCustomCartClick();
+                                                            } else {
+                                                                handleCartQuantityChange(cart.id, 1);
+                                                            }
+                                                        }}
+                                                        disabled={!canAdd}
+                                                        className={`w-8 h-8 flex items-center justify-center rounded-r-full transition-colors ${!canAdd ? 'text-charcoal-300 cursor-not-allowed' : 'text-orange-600 hover:bg-orange-50'}`}
+                                                    >
+                                                        <PlusIcon className="w-4 h-4" />
+                                                    </button>
+                                                </div>
+
+                                                <div
+                                                    onClick={() => {
+                                                        if (!customDesign.theme || !customDesign.colors) {
+                                                            handleCustomCartClick();
+                                                        }
+                                                    }}
+                                                    className="relative h-48 sm:h-40 lg:h-48 bg-gradient-to-br from-orange-50 to-cream flex items-center justify-center cursor-pointer"
+                                                >
+                                                    <div className="text-center">
+                                                        <div className="w-16 h-16 bg-orange-100 rounded-full flex items-center justify-center mx-auto mb-3">
+                                                            <PaletteIcon className="w-8 h-8 text-orange-600" />
+                                                        </div>
+                                                        {customDesign.theme && (
+                                                            <div className="bg-orange-600 text-white text-xs px-3 py-1 rounded-full">
+                                                                Design Saved
+                                                            </div>
+                                                        )}
+                                                    </div>
+                                                </div>
+                                                <div className="p-4">
+                                                    <div className="flex items-center justify-between mb-1">
+                                                        <h4 className="font-bold text-charcoal-900 text-lg flex items-center gap-2">
+                                                            {cart.name}
+                                                            <button onClick={handleCustomCartClick} className="p-1 hover:bg-orange-50 rounded-full">
+                                                                <PencilIcon className="w-4 h-4 text-orange-600" />
+                                                            </button>
+                                                        </h4>
+                                                        <span className="text-orange-600 font-bold">₱{cart.price.toLocaleString()}+</span>
+                                                    </div>
+                                                    <p className="text-charcoal-600 text-sm">
+                                                        {customDesign.theme
+                                                            ? `Theme: ${customDesign.theme}`
+                                                            : cart.description}
+                                                    </p>
+                                                </div>
+                                            </div>
+                                        ) : (
+                                            <div
+                                                key={cart.id}
+                                                className={`bg-white rounded-2xl overflow-hidden transition-all border-2 relative ${isSelected
+                                                    ? 'border-orange-600 ring-2 ring-orange-200 shadow-lg'
+                                                    : 'border-transparent hover:border-orange-200 shadow-md hover:shadow-lg'
+                                                    }`}
+                                            >
+                                                {/* Quantity Counter */}
+                                                <div className="absolute top-3 right-3 z-10 flex items-center gap-1 bg-white rounded-full shadow-lg border border-charcoal-200">
+                                                    <button
+                                                        onClick={(e) => { e.stopPropagation(); handleCartQuantityChange(cart.id, -1); }}
+                                                        disabled={quantity === 0}
+                                                        className={`w-8 h-8 flex items-center justify-center rounded-l-full transition-colors ${quantity === 0 ? 'text-charcoal-300 cursor-not-allowed' : 'text-charcoal-600 hover:bg-charcoal-100'}`}
+                                                    >
+                                                        <MinusIcon className="w-4 h-4" />
+                                                    </button>
+                                                    <span className={`w-8 text-center font-bold ${quantity > 0 ? 'text-orange-600' : 'text-charcoal-400'}`}>{quantity}</span>
+                                                    <button
+                                                        onClick={(e) => { e.stopPropagation(); handleCartQuantityChange(cart.id, 1); }}
+                                                        disabled={!canAdd}
+                                                        className={`w-8 h-8 flex items-center justify-center rounded-r-full transition-colors ${!canAdd ? 'text-charcoal-300 cursor-not-allowed' : 'text-orange-600 hover:bg-orange-50'}`}
+                                                    >
+                                                        <PlusIcon className="w-4 h-4" />
+                                                    </button>
+                                                </div>
+
+                                                <div className="relative h-48 sm:h-40 lg:h-48">
+                                                    <img
+                                                        src={cart.image}
+                                                        alt={cart.name}
+                                                        className="w-full h-full object-cover"
+                                                    />
+                                                </div>
+                                                <div className="p-4">
+                                                    <div className="flex items-center justify-between mb-1">
+                                                        <h4 className="font-bold text-charcoal-900 text-lg">{cart.name}</h4>
+                                                        <span className="text-orange-600 font-bold">₱{cart.price.toLocaleString()}</span>
+                                                    </div>
+                                                    <p className="text-charcoal-600 text-sm">{cart.description}</p>
+                                                </div>
+                                            </div>
+                                        );
+                                    })}
+                                </div>
+
+                                {/* Custom Design Modal */}
+                                {showCustomModal && (
+                                    <div className="fixed inset-0 bg-charcoal-900/60 backdrop-blur-sm flex items-center justify-center z-50 p-4">
+                                        <div className="bg-white rounded-3xl p-6 md:p-8 max-w-lg w-full shadow-2xl max-h-[90vh] overflow-y-auto">
+                                            <div className="flex items-center justify-between mb-6">
+                                                <div className="flex items-center gap-3">
+                                                    <div className="w-12 h-12 bg-orange-100 rounded-full flex items-center justify-center">
+                                                        <PaletteIcon className="w-6 h-6 text-orange-600" />
+                                                    </div>
+                                                    <div>
+                                                        <h3 className="text-xl font-bold text-charcoal-900">Design Your Cart</h3>
+                                                        <p className="text-charcoal-500 text-sm">Tell us your dream setup</p>
+                                                    </div>
+                                                </div>
+                                                <button
+                                                    onClick={() => setShowCustomModal(false)}
+                                                    className="p-2 hover:bg-charcoal-100 rounded-full transition-colors"
+                                                >
+                                                    <XIcon className="w-5 h-5 text-charcoal-500" />
+                                                </button>
+                                            </div>
+
+                                            <div className="space-y-5">
+                                                <div>
+                                                    <label className="block text-sm font-semibold text-charcoal-700 mb-2">
+                                                        Theme / Occasion *
+                                                    </label>
+                                                    <input
+                                                        type="text"
+                                                        value={customDesign.theme}
+                                                        onChange={(e) => setCustomDesign({ ...customDesign, theme: e.target.value })}
+                                                        placeholder="e.g., Tropical Paradise, Rustic Garden, 80s Retro"
+                                                        className="w-full px-4 py-3 border-2 border-charcoal-200 rounded-xl focus:border-orange-600 focus:ring-2 focus:ring-orange-200 outline-none transition-all"
+                                                    />
+                                                </div>
+
+                                                <div>
+                                                    <label className="block text-sm font-semibold text-charcoal-700 mb-2">
+                                                        Color Scheme *
+                                                    </label>
+                                                    <input
+                                                        type="text"
+                                                        value={customDesign.colors}
+                                                        onChange={(e) => setCustomDesign({ ...customDesign, colors: e.target.value })}
+                                                        placeholder="e.g., Blush pink & gold, Navy & white, Earth tones"
+                                                        className="w-full px-4 py-3 border-2 border-charcoal-200 rounded-xl focus:border-orange-600 focus:ring-2 focus:ring-orange-200 outline-none transition-all"
+                                                    />
+                                                </div>
+
+                                                <div>
+                                                    <label className="block text-sm font-semibold text-charcoal-700 mb-2">
+                                                        Decorations & Props
+                                                    </label>
+                                                    <input
+                                                        type="text"
+                                                        value={customDesign.decorations}
+                                                        onChange={(e) => setCustomDesign({ ...customDesign, decorations: e.target.value })}
+                                                        placeholder="e.g., Fairy lights, Fresh flowers, Banners"
+                                                        className="w-full px-4 py-3 border-2 border-charcoal-200 rounded-xl focus:border-orange-600 focus:ring-2 focus:ring-orange-200 outline-none transition-all"
+                                                    />
+                                                </div>
+
+                                                <div>
+                                                    <label className="block text-sm font-semibold text-charcoal-700 mb-2">
+                                                        Special Requests / Additional Details
+                                                    </label>
+                                                    <textarea
+                                                        value={customDesign.specialRequests}
+                                                        onChange={(e) => setCustomDesign({ ...customDesign, specialRequests: e.target.value })}
+                                                        placeholder="Describe any specific requirements, reference images you'd like us to follow, or any other details..."
+                                                        rows={4}
+                                                        className="w-full px-4 py-3 border-2 border-charcoal-200 rounded-xl focus:border-orange-600 focus:ring-2 focus:ring-orange-200 outline-none transition-all resize-none"
+                                                    />
+                                                </div>
+
+                                                <div className="bg-orange-50 rounded-xl p-4">
+                                                    <p className="text-orange-800 text-sm">
+                                                        <strong>Note:</strong> Our design team will contact you to discuss your custom cart design and provide a mockup before your event.
+                                                    </p>
+                                                </div>
+
+                                                <div className="flex gap-3 pt-2">
+                                                    <button
+                                                        onClick={() => setShowCustomModal(false)}
+                                                        className="flex-1 py-3 px-6 border-2 border-charcoal-200 rounded-full font-semibold text-charcoal-700 hover:bg-charcoal-50 transition-all"
+                                                    >
+                                                        Cancel
+                                                    </button>
+                                                    <button
+                                                        onClick={handleCustomDesignSubmit}
+                                                        disabled={!customDesign.theme || !customDesign.colors}
+                                                        className={`flex-1 py-3 px-6 rounded-full font-semibold transition-all flex items-center justify-center gap-2 ${customDesign.theme && customDesign.colors
+                                                            ? 'bg-orange-600 hover:bg-orange-700 text-white'
+                                                            : 'bg-charcoal-200 text-charcoal-400 cursor-not-allowed'
+                                                            }`}
+                                                    >
+                                                        <CheckIcon className="w-5 h-5" />
+                                                        Save Design
+                                                    </button>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                )}
+                            </div>
+                        )}
+
+                        {/* Step 3: Event Logistics */}
+                        {currentStep === 3 && (
+                            <div>
+                                <div className="text-center mb-6 md:mb-8">
+                                    <h3 className="text-2xl md:text-3xl font-bold text-charcoal-900 mb-2">Event Details</h3>
+                                    <p className="text-charcoal-600">Tell us about your celebration</p>
+                                </div>
+
+                                <div className="max-w-xl mx-auto bg-white rounded-2xl p-6 md:p-8 shadow-lg">
+                                    <div className="space-y-6">
+                                        {/* Event Date - Custom Date Picker */}
+                                        <div>
+                                            <label className="block text-sm font-semibold text-charcoal-700 mb-3">
+                                                <CalendarIcon className="w-4 h-4 inline mr-2" />
+                                                Event Date *
+                                            </label>
+                                            <div className="relative">
+                                                <button
+                                                    type="button"
+                                                    onClick={() => setShowDatePicker(!showDatePicker)}
+                                                    className={`w-full px-4 py-4 border-2 rounded-xl text-left transition-all flex items-center justify-between ${getFieldError('date')
+                                                        ? 'border-red-400 bg-red-50'
+                                                        : touchedFields.date && eventDetails.date && validateDate(eventDetails.date)
+                                                            ? 'border-green-400 bg-green-50'
+                                                            : 'border-charcoal-200 bg-cream hover:border-orange-300'
+                                                        }`}
+                                                >
+                                                    <span className={`text-lg font-medium ${eventDetails.date ? 'text-charcoal-900' : 'text-charcoal-400'}`}>
+                                                        {eventDetails.date ? formatDateDisplay(eventDetails.date) : 'Select event date'}
+                                                    </span>
+                                                    <div className="flex items-center gap-2">
+                                                        {touchedFields.date && eventDetails.date && validateDate(eventDetails.date) && (
+                                                            <div className="w-6 h-6 bg-green-500 rounded-full flex items-center justify-center">
+                                                                <CheckIcon className="w-4 h-4 text-white" />
+                                                            </div>
+                                                        )}
+                                                        <CalendarIcon className="w-5 h-5 text-charcoal-400" />
+                                                    </div>
+                                                </button>
+
+                                                {/* Custom Date Picker Dropdown */}
+                                                {showDatePicker && (
+                                                    <div className="absolute top-full left-0 right-0 mt-2 bg-white rounded-xl shadow-2xl border border-charcoal-100 p-4 z-20">
+                                                        {/* Month/Year Header */}
+                                                        <div className="flex items-center justify-between mb-4">
+                                                            <button
+                                                                type="button"
+                                                                onClick={() => {
+                                                                    if (datePickerMonth === 0) {
+                                                                        setDatePickerMonth(11);
+                                                                        setDatePickerYear(datePickerYear - 1);
+                                                                    } else {
+                                                                        setDatePickerMonth(datePickerMonth - 1);
+                                                                    }
+                                                                }}
+                                                                className="p-2 hover:bg-cream rounded-lg transition-colors"
+                                                            >
+                                                                <ChevronLeftIcon className="w-5 h-5 text-charcoal-600" />
+                                                            </button>
+                                                            <h4 className="font-bold text-charcoal-900">
+                                                                {new Date(datePickerYear, datePickerMonth).toLocaleDateString('en-US', { month: 'long', year: 'numeric' })}
+                                                            </h4>
+                                                            <button
+                                                                type="button"
+                                                                onClick={() => {
+                                                                    if (datePickerMonth === 11) {
+                                                                        setDatePickerMonth(0);
+                                                                        setDatePickerYear(datePickerYear + 1);
+                                                                    } else {
+                                                                        setDatePickerMonth(datePickerMonth + 1);
+                                                                    }
+                                                                }}
+                                                                className="p-2 hover:bg-cream rounded-lg transition-colors"
+                                                            >
+                                                                <ChevronRightIcon className="w-5 h-5 text-charcoal-600" />
+                                                            </button>
+                                                        </div>
+
+                                                        {/* Day Headers */}
+                                                        <div className="grid grid-cols-7 gap-1 mb-2">
+                                                            {['Su', 'Mo', 'Tu', 'We', 'Th', 'Fr', 'Sa'].map(day => (
+                                                                <div key={day} className="text-center text-xs font-semibold text-charcoal-500 py-2">
+                                                                    {day}
+                                                                </div>
+                                                            ))}
+                                                        </div>
+
+                                                        {/* Calendar Days */}
+                                                        <div className="grid grid-cols-7 gap-1">
+                                                            {/* Empty cells for days before first of month */}
+                                                            {Array.from({ length: getFirstDayOfMonth(datePickerMonth, datePickerYear) }).map((_, i) => (
+                                                                <div key={`empty-${i}`} className="h-10" />
+                                                            ))}
+                                                            {/* Actual days */}
+                                                            {Array.from({ length: getDaysInMonth(datePickerMonth, datePickerYear) }).map((_, i) => {
+                                                                const day = i + 1;
+                                                                const dateStr = `${datePickerYear}-${String(datePickerMonth + 1).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
+                                                                const minDate = getMinDate();
+                                                                const currentDate = new Date(datePickerYear, datePickerMonth, day);
+                                                                const isDisabled = currentDate < minDate;
+                                                                const isSelected = eventDetails.date === dateStr;
+                                                                const isToday = new Date().toDateString() === currentDate.toDateString();
+
+                                                                return (
+                                                                    <button
+                                                                        key={day}
+                                                                        type="button"
+                                                                        disabled={isDisabled}
+                                                                        onClick={() => handleDateSelect(day)}
+                                                                        className={`h-10 rounded-lg text-sm font-medium transition-all ${isSelected
+                                                                                ? 'bg-orange-600 text-white'
+                                                                                : isDisabled
+                                                                                    ? 'text-charcoal-300 cursor-not-allowed'
+                                                                                    : isToday
+                                                                                        ? 'bg-orange-100 text-orange-700 hover:bg-orange-200'
+                                                                                        : 'text-charcoal-700 hover:bg-cream'
+                                                                            }`}
+                                                                    >
+                                                                        {day}
+                                                                    </button>
+                                                                );
+                                                            })}
+                                                        </div>
+
+                                                        {/* Quick Actions */}
+                                                        <div className="mt-4 pt-3 border-t border-charcoal-100 flex justify-between">
+                                                            <button
+                                                                type="button"
+                                                                onClick={() => setShowDatePicker(false)}
+                                                                className="text-sm text-charcoal-500 hover:text-charcoal-700"
+                                                            >
+                                                                Cancel
+                                                            </button>
+                                                            <button
+                                                                type="button"
+                                                                onClick={() => {
+                                                                    const minDate = getMinDate();
+                                                                    setDatePickerMonth(minDate.getMonth());
+                                                                    setDatePickerYear(minDate.getFullYear());
+                                                                }}
+                                                                className="text-sm text-orange-600 hover:text-orange-700 font-medium"
+                                                            >
+                                                                Go to earliest date
+                                                            </button>
+                                                        </div>
+                                                    </div>
+                                                )}
+                                            </div>
+                                            <p className="mt-2 text-xs text-charcoal-500 flex items-center gap-1">
+                                                <span className="text-orange-600">ℹ️</span>
+                                                Bookings require at least 3 days advance notice
+                                            </p>
+                                            {getFieldError('date') && (
+                                                <p className="mt-1.5 text-sm text-red-600 flex items-center gap-1">
+                                                    <span className="w-4 h-4 rounded-full bg-red-100 flex items-center justify-center text-xs">!</span>
+                                                    {getFieldError('date')}
+                                                </p>
+                                            )}
+                                        </div>
+
+                                        {/* Start Time - Time Slot Selector with Custom Option */}
+                                        <div>
+                                            <label className="block text-sm font-semibold text-charcoal-700 mb-3">
+                                                <ClockIcon className="w-4 h-4 inline mr-2" />
+                                                Service Time *
+                                            </label>
+                                            <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
+                                                {timeSlots.map((slot) => (
+                                                    <button
+                                                        key={slot.id}
+                                                        type="button"
+                                                        onClick={() => {
+                                                            setEventDetails({ ...eventDetails, time: slot.value });
+                                                            handleFieldBlur('time');
+                                                        }}
+                                                        className={`relative p-4 rounded-xl border-2 transition-all text-left ${eventDetails.time === slot.value
+                                                            ? 'border-orange-600 bg-orange-50 ring-2 ring-orange-200'
+                                                            : 'border-charcoal-200 bg-white hover:border-orange-300 hover:bg-cream'
+                                                            }`}
+                                                    >
+                                                        <div className="text-2xl mb-1">{slot.icon}</div>
+                                                        <div className="font-semibold text-charcoal-900 text-sm">{slot.label}</div>
+                                                        <div className="text-xs text-charcoal-500">{slot.time}</div>
+                                                        {eventDetails.time === slot.value && (
+                                                            <div className="absolute top-2 right-2">
+                                                                <div className="w-5 h-5 bg-orange-600 rounded-full flex items-center justify-center">
+                                                                    <CheckIcon className="w-3 h-3 text-white" />
+                                                                </div>
+                                                            </div>
+                                                        )}
+                                                    </button>
+                                                ))}
+                                                {/* Custom Time Button */}
+                                                <button
+                                                    type="button"
+                                                    onClick={() => setShowCustomTimePicker(true)}
+                                                    className={`relative p-4 rounded-xl border-2 transition-all text-left ${eventDetails.time && !isPresetTime(eventDetails.time)
+                                                        ? 'border-orange-600 bg-orange-50 ring-2 ring-orange-200'
+                                                        : 'border-dashed border-charcoal-300 bg-white hover:border-orange-300 hover:bg-cream'
+                                                        }`}
+                                                >
+                                                    <div className="text-2xl mb-1">⏰</div>
+                                                    <div className="font-semibold text-charcoal-900 text-sm">Custom</div>
+                                                    <div className="text-xs text-charcoal-500">
+                                                        {eventDetails.time && !isPresetTime(eventDetails.time)
+                                                            ? formatTimeDisplay(eventDetails.time)
+                                                            : 'Pick exact time'}
+                                                    </div>
+                                                    {eventDetails.time && !isPresetTime(eventDetails.time) && (
+                                                        <div className="absolute top-2 right-2">
+                                                            <div className="w-5 h-5 bg-orange-600 rounded-full flex items-center justify-center">
+                                                                <CheckIcon className="w-3 h-3 text-white" />
+                                                            </div>
+                                                        </div>
+                                                    )}
+                                                </button>
+                                            </div>
+
+                                            {/* Custom Time Picker Modal */}
+                                            {showCustomTimePicker && (
+                                                <div className="fixed inset-0 bg-charcoal-900/60 backdrop-blur-sm flex items-center justify-center z-50 p-4">
+                                                    <div className="bg-white rounded-2xl p-6 max-w-sm w-full shadow-2xl">
+                                                        <div className="text-center mb-6">
+                                                            <div className="w-16 h-16 bg-orange-100 rounded-full flex items-center justify-center mx-auto mb-3">
+                                                                <ClockIcon className="w-8 h-8 text-orange-600" />
+                                                            </div>
+                                                            <h4 className="font-bold text-xl text-charcoal-900">Select Time</h4>
+                                                            <p className="text-charcoal-500 text-sm">Choose your preferred start time</p>
+                                                        </div>
+
+                                                        {/* Time Selector */}
+                                                        <div className="bg-cream rounded-xl p-4 mb-6">
+                                                            <div className="flex items-center justify-center gap-4">
+                                                                {/* Hour Selector */}
+                                                                <div className="flex flex-col items-center">
+                                                                    <button
+                                                                        type="button"
+                                                                        onClick={() => setCustomTimeHour(h => h === 12 ? 1 : h + 1)}
+                                                                        className="p-2 hover:bg-white rounded-lg transition-colors"
+                                                                    >
+                                                                        <ChevronLeftIcon className="w-5 h-5 text-charcoal-600 rotate-90" />
+                                                                    </button>
+                                                                    <div className="text-4xl font-bold text-charcoal-900 py-2 w-16 text-center">
+                                                                        {customTimeHour}
+                                                                    </div>
+                                                                    <button
+                                                                        type="button"
+                                                                        onClick={() => setCustomTimeHour(h => h === 1 ? 12 : h - 1)}
+                                                                        className="p-2 hover:bg-white rounded-lg transition-colors"
+                                                                    >
+                                                                        <ChevronLeftIcon className="w-5 h-5 text-charcoal-600 -rotate-90" />
+                                                                    </button>
+                                                                </div>
+
+                                                                <div className="text-4xl font-bold text-charcoal-400">:</div>
+
+                                                                {/* Minutes (fixed at :00) */}
+                                                                <div className="text-4xl font-bold text-charcoal-900 w-16 text-center">
+                                                                    00
+                                                                </div>
+
+                                                                {/* AM/PM Toggle */}
+                                                                <div className="flex flex-col gap-1">
+                                                                    <button
+                                                                        type="button"
+                                                                        onClick={() => setCustomTimePeriod('AM')}
+                                                                        className={`px-3 py-2 rounded-lg text-sm font-semibold transition-all ${customTimePeriod === 'AM'
+                                                                                ? 'bg-orange-600 text-white'
+                                                                                : 'bg-white text-charcoal-600 hover:bg-charcoal-100'
+                                                                            }`}
+                                                                    >
+                                                                        AM
+                                                                    </button>
+                                                                    <button
+                                                                        type="button"
+                                                                        onClick={() => setCustomTimePeriod('PM')}
+                                                                        className={`px-3 py-2 rounded-lg text-sm font-semibold transition-all ${customTimePeriod === 'PM'
+                                                                                ? 'bg-orange-600 text-white'
+                                                                                : 'bg-white text-charcoal-600 hover:bg-charcoal-100'
+                                                                            }`}
+                                                                    >
+                                                                        PM
+                                                                    </button>
+                                                                </div>
+                                                            </div>
+
+                                                            {/* Time validation message */}
+                                                            {((customTimePeriod === 'AM' && customTimeHour < 8 && customTimeHour !== 12) ||
+                                                                (customTimePeriod === 'PM' && customTimeHour === 10) ||
+                                                                (customTimePeriod === 'PM' && customTimeHour === 11) ||
+                                                                (customTimePeriod === 'PM' && customTimeHour === 12 && false)) && (
+                                                                    <p className="text-center text-amber-600 text-sm mt-3">
+                                                                        ⚠️ Service hours: 8:00 AM - 10:00 PM
+                                                                    </p>
+                                                                )}
+                                                        </div>
+
+                                                        {/* Quick Select Hours */}
+                                                        <div className="mb-6">
+                                                            <p className="text-xs text-charcoal-500 mb-2 text-center">Quick select:</p>
+                                                            <div className="grid grid-cols-5 gap-2">
+                                                                {[
+                                                                    { h: 8, p: 'AM' }, { h: 10, p: 'AM' }, { h: 12, p: 'PM' },
+                                                                    { h: 3, p: 'PM' }, { h: 6, p: 'PM' }
+                                                                ].map(({ h, p }) => (
+                                                                    <button
+                                                                        key={`${h}${p}`}
+                                                                        type="button"
+                                                                        onClick={() => {
+                                                                            setCustomTimeHour(h);
+                                                                            setCustomTimePeriod(p);
+                                                                        }}
+                                                                        className={`py-2 px-1 rounded-lg text-xs font-medium transition-all ${customTimeHour === h && customTimePeriod === p
+                                                                                ? 'bg-orange-100 text-orange-700'
+                                                                                : 'bg-charcoal-50 text-charcoal-600 hover:bg-charcoal-100'
+                                                                            }`}
+                                                                    >
+                                                                        {h}{p}
+                                                                    </button>
+                                                                ))}
+                                                            </div>
+                                                        </div>
+
+                                                        {/* Action Buttons */}
+                                                        <div className="flex gap-3">
+                                                            <button
+                                                                type="button"
+                                                                onClick={() => setShowCustomTimePicker(false)}
+                                                                className="flex-1 py-3 px-4 border-2 border-charcoal-200 rounded-xl font-semibold text-charcoal-700 hover:bg-charcoal-50 transition-all"
+                                                            >
+                                                                Cancel
+                                                            </button>
+                                                            <button
+                                                                type="button"
+                                                                onClick={handleCustomTimeConfirm}
+                                                                disabled={(customTimePeriod === 'AM' && customTimeHour < 8 && customTimeHour !== 12) ||
+                                                                    (customTimePeriod === 'PM' && (customTimeHour === 11))}
+                                                                className="flex-1 py-3 px-4 bg-orange-600 hover:bg-orange-700 disabled:bg-charcoal-200 disabled:cursor-not-allowed text-white rounded-xl font-semibold transition-all"
+                                                            >
+                                                                Confirm
+                                                            </button>
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                            )}
+
+                                            {getFieldError('time') && (
+                                                <p className="mt-2 text-sm text-red-600 flex items-center gap-1">
+                                                    <span className="w-4 h-4 rounded-full bg-red-100 flex items-center justify-center text-xs">!</span>
+                                                    {getFieldError('time')}
+                                                </p>
+                                            )}
+                                            <p className="mt-2 text-xs text-charcoal-500 flex items-center gap-1">
+                                                <span className="text-orange-600">💡</span>
+                                                Our team arrives 1 hour before service begins (8AM - 10PM)
+                                            </p>
+                                        </div>
+
+                                        {/* Venue Address */}
+                                        <div>
+                                            <label className="block text-sm font-semibold text-charcoal-700 mb-2">
+                                                <MapPinIcon className="w-4 h-4 inline mr-2" />
+                                                Venue Address *
+                                            </label>
+                                            <textarea
+                                                value={eventDetails.venue}
+                                                onChange={(e) => setEventDetails({ ...eventDetails, venue: e.target.value })}
+                                                onBlur={() => handleFieldBlur('venue')}
+                                                placeholder="Enter the complete venue address (street, barangay, city)"
+                                                rows={2}
+                                                className={`w-full px-4 py-3 border-2 rounded-xl focus:ring-2 outline-none transition-all resize-none ${getFieldError('venue')
+                                                    ? 'border-red-400 focus:border-red-500 focus:ring-red-200'
+                                                    : touchedFields.venue && eventDetails.venue && eventDetails.venue.length >= 10
+                                                        ? 'border-green-400 focus:border-green-500 focus:ring-green-200'
+                                                        : 'border-charcoal-200 focus:border-orange-600 focus:ring-orange-200'
+                                                    }`}
+                                            />
+                                            {getFieldError('venue') && (
+                                                <p className="mt-1.5 text-sm text-red-600 flex items-center gap-1">
+                                                    <span className="w-4 h-4 rounded-full bg-red-100 flex items-center justify-center text-xs">!</span>
+                                                    {getFieldError('venue')}
+                                                </p>
+                                            )}
+                                        </div>
+
+                                        {/* Expected Guest Count */}
+                                        <div>
+                                            <label className="block text-sm font-semibold text-charcoal-700 mb-2">
+                                                <UsersIcon className="w-4 h-4 inline mr-2" />
+                                                Expected Guest Count *
+                                            </label>
+                                            <input
+                                                type="number"
+                                                value={eventDetails.guests}
+                                                onChange={(e) => setEventDetails({ ...eventDetails, guests: e.target.value })}
+                                                onBlur={() => handleFieldBlur('guests')}
+                                                placeholder="Number of guests"
+                                                min="1"
+                                                className={`w-full px-4 py-3 border-2 rounded-xl focus:ring-2 outline-none transition-all ${getFieldError('guests')
+                                                    ? 'border-red-400 focus:border-red-500 focus:ring-red-200'
+                                                    : touchedFields.guests && eventDetails.guests && parseInt(eventDetails.guests) >= 1
+                                                        ? 'border-green-400 focus:border-green-500 focus:ring-green-200'
+                                                        : 'border-charcoal-200 focus:border-orange-600 focus:ring-orange-200'
+                                                    }`}
+                                            />
+                                            {getFieldError('guests') && (
+                                                <p className="mt-1.5 text-sm text-red-600 flex items-center gap-1">
+                                                    <span className="w-4 h-4 rounded-full bg-red-100 flex items-center justify-center text-xs">!</span>
+                                                    {getFieldError('guests')}
+                                                </p>
+                                            )}
+                                        </div>
+
+                                        {/* Capacity Warning Badge */}
+                                        {showCapacityWarning && (
+                                            <div className="bg-amber-50 border-2 border-amber-300 rounded-xl p-4">
+                                                <div className="flex items-start gap-3">
+                                                    <div className="shrink-0">
+                                                        <span className="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-bold bg-amber-500 text-white">
+                                                            PRICE MAY VARY
+                                                        </span>
+                                                    </div>
+                                                    <div>
+                                                        <p className="text-amber-800 text-sm font-medium mb-1">
+                                                            Guest count exceeds package capacity
+                                                        </p>
+                                                        <p className="text-amber-700 text-sm">
+                                                            Your selected package ({selectedPackageData?.name}) supports up to <strong>{selectedPackageData?.capacity} guests</strong>.
+                                                            You've indicated <strong>{eventDetails.guests} guests</strong>.
+                                                            Our team will contact you to discuss additional cart options and pricing adjustments.
+                                                        </p>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        )}
+
+                                        <div className="border-t border-charcoal-100 pt-5 mt-2">
+                                            <h4 className="text-sm font-semibold text-charcoal-700 mb-4">Contact Information</h4>
+
+                                            {/* Email */}
+                                            <div className="mb-4">
+                                                <label className="block text-sm font-semibold text-charcoal-700 mb-2">
+                                                    <MailIcon className="w-4 h-4 inline mr-2" />
+                                                    Email Address *
+                                                </label>
+                                                <input
+                                                    type="email"
+                                                    value={eventDetails.email}
+                                                    onChange={(e) => setEventDetails({ ...eventDetails, email: e.target.value })}
+                                                    onBlur={() => handleFieldBlur('email')}
+                                                    placeholder="your.email@example.com"
+                                                    className={`w-full px-4 py-3 border-2 rounded-xl focus:ring-2 outline-none transition-all ${getFieldError('email')
+                                                        ? 'border-red-400 focus:border-red-500 focus:ring-red-200'
+                                                        : touchedFields.email && eventDetails.email && validateEmail(eventDetails.email)
+                                                            ? 'border-green-400 focus:border-green-500 focus:ring-green-200'
+                                                            : 'border-charcoal-200 focus:border-orange-600 focus:ring-orange-200'
+                                                        }`}
+                                                />
+                                                {getFieldError('email') && (
+                                                    <p className="mt-1.5 text-sm text-red-600 flex items-center gap-1">
+                                                        <span className="w-4 h-4 rounded-full bg-red-100 flex items-center justify-center text-xs">!</span>
+                                                        {getFieldError('email')}
+                                                    </p>
+                                                )}
+                                            </div>
+
+                                            {/* Phone */}
+                                            <div>
+                                                <label className="block text-sm font-semibold text-charcoal-700 mb-2">
+                                                    <PhoneIcon className="w-4 h-4 inline mr-2" />
+                                                    Contact Number *
+                                                </label>
+                                                <input
+                                                    type="tel"
+                                                    value={eventDetails.phone}
+                                                    onChange={(e) => setEventDetails({ ...eventDetails, phone: e.target.value })}
+                                                    onBlur={() => handleFieldBlur('phone')}
+                                                    placeholder="09XX XXX XXXX"
+                                                    className={`w-full px-4 py-3 border-2 rounded-xl focus:ring-2 outline-none transition-all ${getFieldError('phone')
+                                                        ? 'border-red-400 focus:border-red-500 focus:ring-red-200'
+                                                        : touchedFields.phone && eventDetails.phone && validatePhone(eventDetails.phone)
+                                                            ? 'border-green-400 focus:border-green-500 focus:ring-green-200'
+                                                            : 'border-charcoal-200 focus:border-orange-600 focus:ring-orange-200'
+                                                        }`}
+                                                />
+                                                {getFieldError('phone') && (
+                                                    <p className="mt-1.5 text-sm text-red-600 flex items-center gap-1">
+                                                        <span className="w-4 h-4 rounded-full bg-red-100 flex items-center justify-center text-xs">!</span>
+                                                        {getFieldError('phone')}
+                                                    </p>
+                                                )}
+                                                <p className="mt-1.5 text-xs text-charcoal-500">
+                                                    We'll use this to confirm your booking and send updates
+                                                </p>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        )}
+
+                        {/* Step 4: Review & Checkout */}
+                        {currentStep === 4 && (
+                            <div>
+                                <div className="text-center mb-6 md:mb-8">
+                                    <h3 className="text-2xl md:text-3xl font-bold text-charcoal-900 mb-2">Review Your Booking</h3>
+                                    <p className="text-charcoal-600">Confirm all details before submitting</p>
+                                </div>
+
+                                <div className="max-w-xl mx-auto">
+                                    <div className="bg-white rounded-2xl shadow-lg overflow-hidden">
+                                        {/* Receipt Header */}
+                                        <div className="bg-orange-600 px-6 py-4 text-white text-center">
+                                            <UtensilsIcon className="w-10 h-10 mx-auto mb-2" />
+                                            <h4 className="font-bold text-xl">Stick to Go</h4>
+                                            <p className="text-orange-100 text-sm">Booking Summary</p>
+                                        </div>
+
+                                        {/* Receipt Body */}
+                                        <div className="p-6 space-y-4">
+                                            <div className="flex justify-between items-start pb-4 border-b border-charcoal-100">
+                                                <div>
+                                                    <p className="text-charcoal-500 text-sm">Package Selected</p>
+                                                    <p className="font-bold text-charcoal-900">{getPackageById(selectedPackage)?.name}</p>
+                                                    <p className="text-xs text-charcoal-500">{getPackageById(selectedPackage)?.priceType}</p>
+                                                </div>
+                                                <p className="font-bold text-orange-600">
+                                                    ₱{getPackageById(selectedPackage)?.price.toLocaleString()}
+                                                </p>
+                                            </div>
+
+                                            <div className="pb-4 border-b border-charcoal-100">
+                                                <p className="text-charcoal-500 text-sm mb-2">Cart Design{getRequiredCarts() > 1 ? 's' : ''}</p>
+                                                {getCartSelectionsDisplay().map((selection, idx) => (
+                                                    <div key={idx} className="flex justify-between items-center text-sm mb-1">
+                                                        <span className="font-semibold text-charcoal-900">
+                                                            {selection.name} {selection.qty > 1 && `×${selection.qty}`}
+                                                        </span>
+                                                        <span className="text-charcoal-600">₱{(selection.price * selection.qty).toLocaleString()}</span>
+                                                    </div>
+                                                ))}
+                                                {cartSelections['custom'] > 0 && customDesign.theme && (
+                                                    <div className="mt-2 text-sm text-charcoal-600 bg-cream rounded-lg p-3">
+                                                        <p><strong>Theme:</strong> {customDesign.theme}</p>
+                                                        <p><strong>Colors:</strong> {customDesign.colors}</p>
+                                                        {customDesign.decorations && <p><strong>Decorations:</strong> {customDesign.decorations}</p>}
+                                                        {customDesign.specialRequests && <p><strong>Notes:</strong> {customDesign.specialRequests}</p>}
+                                                    </div>
+                                                )}
+                                            </div>
+
+                                            <div className="pb-4 border-b border-charcoal-100 space-y-2">
+                                                <div className="flex items-center gap-2">
+                                                    <CalendarIcon className="w-4 h-4 text-charcoal-400" />
+                                                    <span className="text-charcoal-700">{eventDetails.date}</span>
+                                                </div>
+                                                <div className="flex items-center gap-2">
+                                                    <ClockIcon className="w-4 h-4 text-charcoal-400" />
+                                                    <span className="text-charcoal-700">{getTimeSlotInfo(eventDetails.time)}</span>
+                                                </div>
+                                                <div className="flex items-start gap-2">
+                                                    <MapPinIcon className="w-4 h-4 text-charcoal-400 mt-0.5" />
+                                                    <span className="text-charcoal-700">{eventDetails.venue}</span>
+                                                </div>
+                                                <div className="flex items-center gap-2">
+                                                    <UsersIcon className="w-4 h-4 text-charcoal-400" />
+                                                    <span className="text-charcoal-700">{eventDetails.guests} guests</span>
+                                                    {showCapacityWarning && (
+                                                        <span className="inline-flex items-center px-2 py-0.5 rounded-full text-xs font-bold bg-amber-500 text-white">
+                                                            EXCEEDS CAPACITY
+                                                        </span>
+                                                    )}
+                                                </div>
+                                                <div className="flex items-center gap-2">
+                                                    <MailIcon className="w-4 h-4 text-charcoal-400" />
+                                                    <span className="text-charcoal-700">{eventDetails.email}</span>
+                                                </div>
+                                                <div className="flex items-center gap-2">
+                                                    <PhoneIcon className="w-4 h-4 text-charcoal-400" />
+                                                    <span className="text-charcoal-700">{eventDetails.phone}</span>
+                                                </div>
+                                            </div>
+
+                                            {/* Capacity Warning in Review */}
+                                            {showCapacityWarning && (
+                                                <div className="bg-amber-50 border border-amber-200 rounded-xl p-3">
+                                                    <div className="flex items-center gap-2">
+                                                        <span className="inline-flex items-center px-2 py-0.5 rounded-full text-xs font-bold bg-amber-500 text-white shrink-0">
+                                                            PRICE MAY VARY
+                                                        </span>
+                                                        <p className="text-amber-700 text-xs">
+                                                            Guest count exceeds package capacity. Our team will contact you to discuss options.
+                                                        </p>
+                                                    </div>
+                                                </div>
+                                            )}
+
+                                            {/* Price Breakdown */}
+                                            <div className="bg-cream rounded-xl p-4 space-y-3">
+                                                <div className="flex justify-between items-center text-sm">
+                                                    <span className="text-charcoal-600">Package Price</span>
+                                                    <span className="font-medium text-charcoal-800">
+                                                        ₱{getPackageById(selectedPackage)?.price.toLocaleString()}
+                                                    </span>
+                                                </div>
+                                                <div className="flex justify-between items-center text-sm">
+                                                    <span className="text-charcoal-600">Cart Design ({getTotalCartsSelected()} cart{getTotalCartsSelected() > 1 ? 's' : ''})</span>
+                                                    <span className="font-medium text-charcoal-800">
+                                                        ₱{getCartDesignCost().toLocaleString()}
+                                                    </span>
+                                                </div>
+                                                <div className="flex justify-between items-center text-sm">
+                                                    <span className="text-charcoal-600">Service & Logistics Fee</span>
+                                                    <span className="font-medium text-charcoal-800">
+                                                        ₱{SERVICE_LOGISTICS_FEE.toLocaleString()}
+                                                    </span>
+                                                </div>
+                                                <div className="border-t border-charcoal-200 pt-3 flex justify-between items-center">
+                                                    <span className="text-charcoal-700 font-semibold">Total</span>
+                                                    <span className="text-3xl font-bold text-orange-600">
+                                                        ₱{((getPackageById(selectedPackage)?.price || 0) + getCartDesignCost() + SERVICE_LOGISTICS_FEE).toLocaleString()}
+                                                    </span>
+                                                </div>
+                                                <p className="text-charcoal-500 text-xs">
+                                                    Final price may vary based on location and customizations
+                                                </p>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        )}
+                    </div>
+
+                    {/* Floating Navigation Buttons */}
+                    <div className="fixed bottom-6 left-0 right-0 px-4 pointer-events-none">
+                        <div className="max-w-4xl mx-auto flex justify-between gap-4">
+                            {currentStep > 1 ? (
+                                <button
+                                    onClick={handleBack}
+                                    className="pointer-events-auto py-3 px-6 bg-white/90 backdrop-blur-sm border-2 border-charcoal-200 rounded-full font-semibold text-charcoal-700 hover:bg-white hover:shadow-lg transition-all flex items-center justify-center gap-2 shadow-md"
+                                >
+                                    <ChevronLeftIcon className="w-5 h-5" />
+                                    Back
+                                </button>
+                            ) : (
+                                <div></div>
+                            )}
+
+                            {currentStep < totalSteps ? (
+                                <button
+                                    onClick={handleNext}
+                                    disabled={!canProceed()}
+                                    className={`pointer-events-auto py-3 px-8 rounded-full font-semibold transition-all flex items-center justify-center gap-2 shadow-lg ${canProceed()
+                                        ? 'bg-orange-600 hover:bg-orange-700 text-white hover:shadow-xl'
+                                        : 'bg-charcoal-200 text-charcoal-400 cursor-not-allowed'
+                                        }`}
+                                >
+                                    Continue
+                                    <ChevronRightIcon className="w-5 h-5" />
+                                </button>
+                            ) : (
+                                <button
+                                    onClick={handleConfirm}
+                                    className="pointer-events-auto py-3 px-8 bg-orange-600 hover:bg-orange-700 text-white rounded-full font-semibold transition-all flex items-center justify-center gap-2 shadow-lg hover:shadow-xl"
+                                >
+                                    <CheckIcon className="w-5 h-5" />
+                                    Confirm Booking Request
+                                </button>
+                            )}
+                        </div>
+                    </div>
+
+                    {/* Success Modal */}
+                    {showSuccess && (
+                        <div className="fixed inset-0 bg-charcoal-900/60 backdrop-blur-sm flex items-center justify-center z-50 p-4">
+                            <div className="bg-white rounded-3xl p-8 max-w-md w-full text-center shadow-2xl">
+                                <div className="w-20 h-20 bg-green-100 rounded-full flex items-center justify-center mx-auto mb-6">
+                                    <CheckIcon className="w-10 h-10 text-green-600" />
+                                </div>
+                                <h3 className="text-2xl font-bold text-charcoal-900 mb-2">Booking Request Sent!</h3>
+                                <p className="text-charcoal-600 mb-6">
+                                    Thank you for choosing Stick to Go! Our team will contact you within 24 hours to confirm your booking details.
+                                </p>
+                                <div className="bg-cream rounded-xl p-4 mb-6">
+                                    <p className="text-sm text-charcoal-500">Reference Number</p>
+                                    <p className="font-mono font-bold text-charcoal-900 text-lg">
+                                        STG-{Date.now().toString().slice(-8)}
+                                    </p>
+                                </div>
+                                <button
+                                    onClick={resetWizard}
+                                    className="w-full py-3 bg-orange-600 hover:bg-orange-700 text-white rounded-full font-semibold transition-all"
+                                >
+                                    Done
+                                </button>
+                            </div>
+                        </div>
+                    )}
+                </div>
+            );
+        };
+
+        // Packages Preview Section (Landing Page)
+        const PackagesPreview = ({ onBookNow }) => (
+            <section id="packages" className="py-12 md:py-20 lg:py-24 px-4 md:px-6 lg:px-8 bg-white">
+                <div className="max-w-7xl mx-auto">
+                    <div className="text-center mb-12 md:mb-16">
+                        <h2 className="text-3xl md:text-4xl lg:text-5xl font-bold text-charcoal-900 mb-4">
+                            Our Packages
+                        </h2>
+                        <p className="text-charcoal-600 text-lg max-w-2xl mx-auto">
+                            From intimate gatherings to grand fiestas, we have the perfect package for you.
+                        </p>
+                    </div>
+
+                    <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 md:gap-8">
+                        {packages.slice(0, 3).map((pkg) => (
+                            <div key={pkg.id} className="bg-cream rounded-2xl p-6 md:p-8 shadow-md hover:shadow-xl transition-all">
+                                <h3 className="font-bold text-xl text-charcoal-900 mb-2">{pkg.name}</h3>
+                                <p className="text-3xl font-bold text-orange-600 mb-1">
+                                    ₱{pkg.price.toLocaleString()}
+                                    <span className="text-sm font-normal text-charcoal-500 ml-1">/{pkg.priceType}</span>
+                                </p>
+                                <p className="text-xs text-orange-600 font-medium mb-3">Ideal for: {pkg.idealFor}</p>
+                                <p className="text-charcoal-600 text-sm mb-4">{pkg.description}</p>
+                                <ul className="space-y-2 mb-6">
+                                    {pkg.items.map((item, i) => (
+                                        <li key={i} className="text-charcoal-500 text-sm flex items-center gap-2">
+                                            <CheckIcon className="w-4 h-4 text-orange-600" />
+                                            {item}
+                                        </li>
+                                    ))}
+                                </ul>
+                                <p className="text-xs text-charcoal-400">Up to {pkg.capacity} guests</p>
+                            </div>
+                        ))}
+                    </div>
+
+                    <div className="text-center mt-10">
+                        <button
+                            onClick={onBookNow}
+                            className="bg-orange-600 hover:bg-orange-700 text-white px-8 py-4 rounded-full font-bold text-lg transition-all hover:shadow-lg inline-flex items-center gap-2"
+                        >
+                            View All Packages & Book
+                            <ChevronRightIcon className="w-5 h-5" />
+                        </button>
+                    </div>
+                </div>
+            </section>
+        );
+
+        // Testimonials Section
+        const Testimonials = () => (
+            <section className="py-12 md:py-20 lg:py-24 px-4 md:px-6 lg:px-8 bg-cream">
+                <div className="max-w-7xl mx-auto">
+                    <div className="text-center mb-12">
+                        <h2 className="text-3xl md:text-4xl lg:text-5xl font-bold text-charcoal-900 mb-4">
+                            What Our Clients Say
+                        </h2>
+                    </div>
+
+                    <div className="grid grid-cols-1 md:grid-cols-3 gap-6 md:gap-8">
+                        {[
+                            {
+                                name: 'Maria Santos',
+                                event: 'Birthday Party',
+                                text: 'The food was amazing and the setup was so aesthetic! All my guests were impressed. Will definitely book again!'
+                            },
+                            {
+                                name: 'John Reyes',
+                                event: 'Corporate Event',
+                                text: 'Professional service from start to finish. The team was punctual and the food quality was top-notch.'
+                            },
+                            {
+                                name: 'Ana Cruz',
+                                event: 'Wedding Reception',
+                                text: 'Stick to Go made our wedding so unique! The guests loved the street food experience. 10/10!'
+                            }
+                        ].map((testimonial, index) => (
+                            <div key={index} className="bg-white rounded-2xl p-6 shadow-md">
+                                <div className="flex gap-1 mb-4">
+                                    {[...Array(5)].map((_, i) => (
+                                        <StarIcon key={i} className="w-5 h-5 text-orange-400" filled={true} />
+                                    ))}
+                                </div>
+                                <p className="text-charcoal-700 mb-4">"{testimonial.text}"</p>
+                                <div>
+                                    <p className="font-bold text-charcoal-900">{testimonial.name}</p>
+                                    <p className="text-sm text-charcoal-500">{testimonial.event}</p>
+                                </div>
+                            </div>
+                        ))}
+                    </div>
+                </div>
+            </section>
+        );
+
+        // CTA Section
+        const CTASection = ({ onBookNow }) => (
+            <section className="py-12 md:py-20 lg:py-24 px-4 md:px-6 lg:px-8 bg-orange-600">
+                <div className="max-w-4xl mx-auto text-center">
+                    <h2 className="text-3xl md:text-4xl lg:text-5xl font-bold text-white mb-4">
+                        Ready to Make Your Event Unforgettable?
+                    </h2>
+                    <p className="text-orange-100 text-lg mb-8 max-w-2xl mx-auto">
+                        Book now and bring the authentic taste of Filipino street food to your celebration.
+                    </p>
+                    <button
+                        onClick={onBookNow}
+                        className="bg-white hover:bg-cream text-orange-600 px-8 py-4 rounded-full font-bold text-lg transition-all hover:shadow-lg inline-flex items-center gap-2"
+                    >
+                        Start Booking
+                        <ChevronRightIcon className="w-5 h-5" />
+                    </button>
+                </div>
+            </section>
+        );
+
+        // Footer
+        const Footer = () => (
+            <footer id="contact" className="bg-charcoal-900 text-white py-12 md:py-16 px-4 md:px-6 lg:px-8">
+                <div className="max-w-7xl mx-auto">
+                    <div className="grid grid-cols-1 md:grid-cols-4 gap-8 md:gap-12 mb-8">
+                        {/* Brand */}
+                        <div className="md:col-span-2">
+                            <div className="flex items-center gap-2 mb-4">
+                                <div className="w-10 h-10 bg-orange-600 rounded-full flex items-center justify-center">
+                                    <UtensilsIcon className="w-5 h-5 text-white" />
+                                </div>
+                                <span className="font-bold text-xl">Stick to Go</span>
+                            </div>
+                            <p className="text-charcoal-400 max-w-sm">
+                                Bringing the authentic taste of Filipino street food to your celebrations since 2025.
+                            </p>
+                        </div>
+
+                        {/* Contact */}
+                        <div>
+                            <h4 className="font-bold mb-4">Contact Us</h4>
+                            <div className="space-y-3">
+                                <a href="tel:+639123456789" className="flex items-center gap-2 text-charcoal-400 hover:text-white transition-colors">
+                                    <PhoneIcon className="w-4 h-4" />
+                                    +63 912 345 6789
+                                </a>
+                                <a href="mailto:hello@sticktogo.ph" className="flex items-center gap-2 text-charcoal-400 hover:text-white transition-colors">
+                                    <MailIcon className="w-4 h-4" />
+                                    hello@sticktogo.ph
+                                </a>
+                            </div>
+                        </div>
+
+                        {/* Social */}
+                        <div>
+                            <h4 className="font-bold mb-4">Follow Us</h4>
+                            <div className="flex gap-4">
+                                <a href="#" className="w-10 h-10 bg-charcoal-800 rounded-full flex items-center justify-center hover:bg-orange-600 transition-colors">
+                                    <FacebookIcon className="w-5 h-5" />
+                                </a>
+                                <a href="#" className="w-10 h-10 bg-charcoal-800 rounded-full flex items-center justify-center hover:bg-orange-600 transition-colors">
+                                    <InstagramIcon className="w-5 h-5" />
+                                </a>
+                                <a href="#" className="w-10 h-10 bg-charcoal-800 rounded-full flex items-center justify-center hover:bg-orange-600 transition-colors">
+                                    <TwitterIcon className="w-5 h-5" />
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div className="border-t border-charcoal-800 pt-8 flex flex-col md:flex-row justify-between items-center gap-4">
+                        <p className="text-charcoal-500 text-sm">
+                            © 2025 Stick to Go. All rights reserved.
+                        </p>
+                        <div className="flex gap-6">
+                            <a href="#" className="text-charcoal-500 hover:text-white text-sm transition-colors">Terms of Service</a>
+                            <a href="#" className="text-charcoal-500 hover:text-white text-sm transition-colors">Privacy Policy</a>
+                        </div>
+                    </div>
+                </div>
+            </footer>
+        );
+
+        // Main App Component
+        const App = () => {
+            const [isWizardOpen, setIsWizardOpen] = useState(false);
+
+            const openWizard = () => {
+                setIsWizardOpen(true);
+                document.body.style.overflow = 'hidden';
+            };
+
+            const closeWizard = () => {
+                setIsWizardOpen(false);
+                document.body.style.overflow = 'auto';
+            };
+
+            return (
+                <div className="min-h-screen">
+                    <Navigation onBookNow={openWizard} isWizardOpen={isWizardOpen} />
+
+                    {!isWizardOpen && (
+                        <>
+                            <Hero onBookNow={openWizard} />
+                            <ValueProps />
+                            <Workflow />
+                            <PackagesPreview onBookNow={openWizard} />
+                            <Testimonials />
+                            <CTASection onBookNow={openWizard} />
+                            <Footer />
+                        </>
+                    )}
+
+                    <BookingWizard isOpen={isWizardOpen} onClose={closeWizard} />
+                </div>
+            );
+        };
+
+        // Render the app
+        const root = ReactDOM.createRoot(document.getElementById('root'));
+        root.render(<App />);
+    </script>
+</body>
+
+</html>
